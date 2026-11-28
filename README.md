@@ -11,7 +11,8 @@ ViaComplex analyses gene-expression data in the context of gene networks:
 
 ![A two-sample expression landscape](https://raw.githubusercontent.com/jvfe/viacomplex-py/main/docs/images/builtin_two_sample.png)
 
-ViaComplex 2 is a Python rewrite of ViaComplex V1.0 (2009, Fortran; Castro et al., UFRGS). It reads
+ViaComplex 2 is a Python rewrite, by João Cavalcante, of ViaComplex V1.0 (2009, Fortran; Mauro A. A.
+Castro, Jose Rybarczyk et al., UFRGS). It reads
 the same input files and writes the same report layout, and fixes v1.0's known defects; see
 [Differences from V1.0](https://github.com/jvfe/viacomplex-py/blob/main/docs/differences-from-v1.md).
 

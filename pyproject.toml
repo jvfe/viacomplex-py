@@ -6,7 +6,14 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
 license-files = ["COPYING"]
-authors = [{ name = "ViaComplex V1.0: Mauro A. A. Castro, Jose Rybarczyk (UFRGS)" }]
+# João Cavalcante wrote the Python rewrite; Mauro A. A. Castro and Jose Rybarczyk (UFRGS) wrote
+# ViaComplex V1.0, whose methods, data and texts it carries over.
+authors = [
+    { name = "João Cavalcante" },
+    { name = "Mauro A. A. Castro" },
+    { name = "Jose Rybarczyk" },
+]
+maintainers = [{ name = "João Cavalcante" }]
 keywords = ["bioinformatics", "gene expression", "gene networks", "landscape", "gene sets"]
 classifiers = [
     "Development Status :: 4 - Beta",
