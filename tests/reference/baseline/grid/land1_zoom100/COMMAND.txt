@@ -1,0 +1,4 @@
+set samp 1
+set zoom 100
+land expr.dat
+exit

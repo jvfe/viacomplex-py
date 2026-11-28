@@ -1,0 +1,11 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-068"
+ ],
+ "note": "no node matches",
+ "network": true
+}

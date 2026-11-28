@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-025",
+    "RULE-028",
+    "RULE-029"
+  ],
+  "note": "hub H with 5 leaves: hub-leaf TO = 1/1, leaf-leaf TO = 1/2"
+}

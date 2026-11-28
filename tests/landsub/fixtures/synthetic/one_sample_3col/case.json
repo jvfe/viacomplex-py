@@ -1,0 +1,12 @@
+{
+ "samp": 1,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-054",
+  "RULE-041",
+  "RULE-009"
+ ],
+ "note": "samp 1 with 3-column lines",
+ "network": true
+}

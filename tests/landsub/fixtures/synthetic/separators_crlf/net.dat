@@ -1,0 +1,14 @@
+*EDGES
+
+A,B
+  B   C  extra 1.0
+
+C	D
+*nodes		
+
+A,0.1,0.2
+B 0.3 0.5 colour
+
+C	0.7	0.9
+D 0.2 0.8
+

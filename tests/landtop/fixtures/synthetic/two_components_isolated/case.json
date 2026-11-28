@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-025",
+    "RULE-028",
+    "RULE-029"
+  ],
+  "note": "triangle + path + isolated Z (degree 0): no cross-component and no Z points"
+}

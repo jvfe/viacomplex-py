@@ -1,0 +1,6 @@
+set samp 2
+set build edge
+set idmode symbol
+set landfile plot.pdf
+land expr.dat
+exit

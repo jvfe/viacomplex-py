@@ -1,0 +1,12 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-010",
+  "RULE-055"
+ ],
+ "note": "40- and 39-character IDs that share prefixes (v1.0 truncates only beyond 40)",
+ "network": true
+}

@@ -1,0 +1,4 @@
+set samp 2
+set type3d 3d_surface
+land expr.dat
+exit

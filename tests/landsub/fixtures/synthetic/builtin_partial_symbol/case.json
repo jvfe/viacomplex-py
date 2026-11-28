@@ -1,0 +1,13 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-055",
+  "RULE-056",
+  "RULE-009",
+  "RULE-068"
+ ],
+ "note": "built-in model, 150 of 180 symbol IDs present, 1-3 probes each",
+ "network": false
+}

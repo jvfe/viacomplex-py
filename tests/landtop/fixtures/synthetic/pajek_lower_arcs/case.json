@@ -1,0 +1,10 @@
+{
+  "file": "net.net",
+  "format": "pajek",
+  "rules": [
+    "RULE-058",
+    "RULE-060",
+    "RULE-028"
+  ],
+  "note": "lower-case *vertices tag and *Arcs separator (v1.0 ignores the separator text)"
+}

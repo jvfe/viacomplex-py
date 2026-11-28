@@ -1,0 +1,8 @@
+*edges
+abc	Abc
+Abc	ABC
+ABC	abc
+*nodes
+abc	0.1	0.1
+Abc	0.2	0.9
+ABC	0.8	0.4

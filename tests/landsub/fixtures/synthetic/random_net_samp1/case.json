@@ -1,0 +1,12 @@
+{
+ "samp": 1,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-054",
+  "RULE-011"
+ ],
+ "note": "same as random_net_samp2 in one-sample mode",
+ "network": true
+}

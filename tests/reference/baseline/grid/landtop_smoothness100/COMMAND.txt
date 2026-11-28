@@ -1,0 +1,3 @@
+set smoothness 100
+landtop gmmodel
+exit

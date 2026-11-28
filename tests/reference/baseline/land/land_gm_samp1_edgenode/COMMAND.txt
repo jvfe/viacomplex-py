@@ -1,0 +1,6 @@
+set samp 1
+set build edgenode
+set idmode symbol
+set landfile plot.pdf
+land expr.dat
+exit

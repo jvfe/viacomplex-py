@@ -1,0 +1,11 @@
+{
+  "file": "net.net",
+  "format": "pajek",
+  "rules": [
+    "RULE-058",
+    "RULE-060",
+    "RULE-010",
+    "RULE-028"
+  ],
+  "note": "Pajek *Vertices/*Edges with weights and a reversed duplicate"
+}

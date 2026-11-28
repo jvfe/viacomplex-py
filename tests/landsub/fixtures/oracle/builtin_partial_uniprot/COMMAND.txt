@@ -1,0 +1,6 @@
+set samp 2
+set build edgenode
+set idmode uniprot
+set landfile plot.pdf
+land expr.dat
+exit

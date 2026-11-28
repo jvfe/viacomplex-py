@@ -1,0 +1,3 @@
+set zoom 100
+landtop gmmodel
+exit

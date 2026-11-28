@@ -1,0 +1,10 @@
+*edges
+A	B
+B	C
+C	A
+A	D
+*nodes
+A	0.2	0.2
+B	0.6	0.2
+C	0.4	0.6
+D	0.1	0.5

@@ -1,0 +1,11 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-055"
+ ],
+ "note": "matching is case-sensitive: abc unmatched",
+ "network": true
+}

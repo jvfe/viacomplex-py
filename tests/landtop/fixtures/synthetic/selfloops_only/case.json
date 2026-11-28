@@ -1,0 +1,9 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-010",
+    "RULE-029"
+  ],
+  "note": "every edge is a self-loop: no links, v1.0 hands 0 points to landdata_top"
+}

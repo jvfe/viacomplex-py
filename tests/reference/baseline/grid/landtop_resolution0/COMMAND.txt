@@ -1,0 +1,3 @@
+set resolution 0
+landtop gmmodel
+exit

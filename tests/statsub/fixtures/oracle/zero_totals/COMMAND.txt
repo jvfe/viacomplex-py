@@ -1,0 +1,10 @@
+# binary: /home/jvfe/dev/bioinfo/viacomplex/analysis/viacomplex/oracle/bin/ViaComplex_cl_linux/viacomplex.exe (LD_LIBRARY_PATH=/home/jvfe/dev/bioinfo/viacomplex/analysis/viacomplex/oracle/bin/ViaComplex_cl_linux)
+# workdir: fresh tmp dir with the bin dir's *.ini files, zero_totals/expr.dat -> expr.dat, zero_totals/gfags.dat -> gfags.dat
+# runs: 5
+# stdin:
+set idmode symbol
+set nboot 5000
+set fdrcut 0.05
+set statfile out.csv
+stat expr.dat gfags.dat
+exit

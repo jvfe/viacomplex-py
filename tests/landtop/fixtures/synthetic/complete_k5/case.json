@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-025",
+    "RULE-028",
+    "RULE-029"
+  ],
+  "note": "K5: every pair linked with 3 shared neighbours, TO = (3+1)/(4+1-1) = 1, 20 points"
+}

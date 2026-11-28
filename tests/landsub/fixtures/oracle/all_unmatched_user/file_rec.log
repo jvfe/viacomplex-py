@@ -1,0 +1,16 @@
+ ViaComplex v.1.0 (BETA)
+ 
+ This is a record file
+ It gives node(s) nof found in the last data input (e.g. array file)
+ 
+ -----------------------
+ Node(s) not found:
+      1    TP53                
+      2    BRCA1               
+      3    XPC                 
+      4    ATM                 
+      5    NOPE1               
+      6    CHEK2               
+      7    NOPE2               
+ -----------------------
+ Data analysis plottet at:plot.pdf                                                                                                                                                                                                                                                       

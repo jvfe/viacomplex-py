@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Record the instrumented v1.0 oracle's `landtop` output for every case in fixtures/synthetic/.
+
+    cd modernized/viacomplex/landtop && uv run python src/test/fixtures/freeze_oracle.py
+
+Writes fixtures/oracle/<case>/{points.dat, console.txt, COMMAND.txt}. The binary is
+analysis/viacomplex/oracle/instrumented/bin/viacomplex_instr (build it with build.sh there).
+Re-run after adding a case; test_oracle_live.py checks that the frozen files still equal a fresh run.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[4]   # repository root (…/viacomplex)
+sys.path.insert(0, str(ROOT / "analysis" / "viacomplex" / "oracle" / "instrumented"))
+from instr_runner import run_landtop  # noqa: E402
+
+SYN, OUT = HERE / "synthetic", HERE / "oracle"
+
+
+def main() -> None:
+    for d in sorted(p for p in SYN.iterdir() if p.is_dir()):
+        meta = json.loads((d / "case.json").read_text())
+        r = run_landtop(d / meta["file"])
+        if r.points_text is None:
+            sys.exit(f"{d.name}: the oracle wrote no points:\n{r.console[-400:]}")
+        o = OUT / d.name
+        o.mkdir(parents=True, exist_ok=True)
+        (o / "points.dat").write_bytes(r.points_text.encode("latin-1"))
+        (o / "console.txt").write_bytes(r.console.encode("latin-1"))
+        (o / "COMMAND.txt").write_text(r.command)
+        print(f"{d.name}: {r.header}")
+
+
+if __name__ == "__main__":
+    main()

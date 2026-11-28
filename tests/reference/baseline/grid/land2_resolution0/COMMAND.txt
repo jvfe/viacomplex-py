@@ -1,0 +1,4 @@
+set samp 2
+set resolution 0
+land expr.dat
+exit

@@ -1,0 +1,4 @@
+set samp 2
+set contrast 100
+land expr.dat
+exit

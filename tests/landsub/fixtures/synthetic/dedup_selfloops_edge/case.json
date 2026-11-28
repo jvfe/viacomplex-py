@@ -1,0 +1,12 @@
+{
+ "samp": 2,
+ "build": "edge",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-010",
+  "RULE-011",
+  "RULE-012"
+ ],
+ "note": "duplicates, reversed duplicates and self-loops; every node matched",
+ "network": true
+}

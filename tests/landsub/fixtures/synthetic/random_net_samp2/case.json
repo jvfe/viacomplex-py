@@ -1,0 +1,13 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-010",
+  "RULE-011",
+  "RULE-012"
+ ],
+ "note": "seeded random 25-node network, duplicates/self-loops, 3 unmatched nodes",
+ "network": true
+}

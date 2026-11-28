@@ -1,0 +1,4 @@
+set samp 1
+set smoothness 0
+land expr.dat
+exit

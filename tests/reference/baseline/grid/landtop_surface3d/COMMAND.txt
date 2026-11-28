@@ -1,0 +1,3 @@
+set type3d 3d_surface
+landtop gmmodel
+exit

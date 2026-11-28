@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-025",
+    "RULE-028",
+    "RULE-029"
+  ],
+  "note": "triangle A-B-C plus pendant D on A: TO 1 for every link, 1/2 for B-D and C-D"
+}

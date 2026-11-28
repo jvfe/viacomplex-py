@@ -1,0 +1,14 @@
+{
+ "samp": 2,
+ "build": "node",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-009",
+  "RULE-011",
+  "RULE-012",
+  "RULE-055",
+  "RULE-068"
+ ],
+ "note": "NOPE1/NOPE2 unmatched (nope1 differs in case); TP53 2 probes, XPC 3 probes",
+ "network": true
+}

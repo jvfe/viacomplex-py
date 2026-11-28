@@ -1,0 +1,3 @@
+set contrast 100
+landtop gmmodel
+exit

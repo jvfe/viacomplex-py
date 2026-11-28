@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-010",
+    "RULE-025",
+    "RULE-028"
+  ],
+  "note": "duplicate, reversed and self-loop edges: links A-B, D-C... de-duplicated; degree counts each link once, self-loops never"
+}

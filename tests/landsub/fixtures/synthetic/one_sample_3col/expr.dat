@@ -1,0 +1,11 @@
+ID Gene SampleA
+p1	TP53	100.5
+p2	TP53	200.5
+p3	BRCA1	12
+p4	XPC	7.5
+p5	XPC	8.5
+p6	XPC	9.5
+p7	ATM	1000
+p8	CHEK2	0.001
+p9	UNUSED	5
+p10	nope1	3

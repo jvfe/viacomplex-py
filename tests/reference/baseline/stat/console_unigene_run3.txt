@@ -1,0 +1,36 @@
+ 
+                              ViaComplex V.1.0
+ 
+            <Landscape Analysis of Genome Maintenance Gene Networks>
+ 
+                           Copyright (C) 2009  UFRGS
+ 
+                                  Contact:
+ 
+                      Mauro A. A. Castro (mauro@ufrgs.br)
+             Unidade de Bioinformatica, Departamento de Bioquimica
+                   Universidade Federal do Rio Grande do Sul
+ 
+                   Jose Rybarczyk (jose.rybarczyk@gmail.com)
+            Laboratorio de Estruturas Celulares, Instituto de Fisica
+                   Universidade Federal do Rio Grande do Sul
+ 
+                Distributed under the GNU General Public License
+ 
+                 Type "help" or "help <command>" for information
+                     on the commands that are available.
+ 
+ 
+ViaComplex >  
+  ViaCommplex was updated to use "unigene" format
+  for standard procedures (i.e. GMM model)
+ 
+ViaComplex >  
+  GFAG output file was updated to "stat_unigene_run3.csv"
+ 
+ViaComplex >  
+  Running...
+ 
+  Results are available in the working directory at "stat_unigene_run3.csv"
+ 
+ViaComplex >  

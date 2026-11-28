@@ -1,0 +1,10 @@
+{
+  "file": "net.dat",
+  "format": "medusa",
+  "rules": [
+    "RULE-025",
+    "RULE-028",
+    "RULE-029"
+  ],
+  "note": "seeded G(40, 0.08) random network (seed 20261127), 61 edges"
+}

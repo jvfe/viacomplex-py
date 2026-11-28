@@ -1,0 +1,47 @@
+[project]
+name = "viacomplex"
+version = "2.0.0.dev0"
+description = "Gene-set statistics and expression / topological-overlap landscapes of gene networks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+license-files = ["COPYING"]
+authors = [{ name = "ViaComplex V1.0: Mauro A. A. Castro, Jose Rybarczyk (UFRGS)" }]
+keywords = ["bioinformatics", "gene expression", "gene networks", "landscape", "gene sets"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+# Floors are the oldest versions the full test suite passes on (Python 3.11, 2026-11-28).
+# numpy >= 2.0 is required: the v1.0 compatibility mode relies on NEP 50 float32 promotion.
+dependencies = ["numpy>=2.0,<3", "scipy>=1.13,<2", "matplotlib>=3.9,<4"]
+
+[project.scripts]
+viacomplex = "viacomplex.main:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pypdf>=5,<8"]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/viacomplex"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/viacomplex", "tests", "docs", "COPYING", "README.md", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

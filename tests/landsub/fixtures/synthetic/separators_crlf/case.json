@@ -1,0 +1,11 @@
+{
+ "samp": 2,
+ "build": "edgenode",
+ "idmode": "symbol",
+ "rules": [
+  "RULE-057",
+  "RULE-059"
+ ],
+ "note": "*EDGES tag, CRLF, blank lines, commas, extra columns",
+ "network": true
+}

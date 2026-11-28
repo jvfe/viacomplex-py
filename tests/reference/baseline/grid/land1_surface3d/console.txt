@@ -1,0 +1,35 @@
+ 
+                              ViaComplex V.1.0
+ 
+            <Landscape Analysis of Genome Maintenance Gene Networks>
+ 
+                           Copyright (C) 2009  UFRGS
+ 
+                                  Contact:
+ 
+                      Mauro A. A. Castro (mauro@ufrgs.br)
+             Unidade de Bioinformatica, Departamento de Bioquimica
+                   Universidade Federal do Rio Grande do Sul
+ 
+                   Jose Rybarczyk (jose.rybarczyk@gmail.com)
+            Laboratorio de Estruturas Celulares, Instituto de Fisica
+                   Universidade Federal do Rio Grande do Sul
+ 
+                Distributed under the GNU General Public License
+ 
+                 Type "help" or "help <command>" for information
+                     on the commands that are available.
+ 
+ 
+ViaComplex >  
+  Landscape analysis was updated to process "1" network states
+ 
+ViaComplex >  
+  Landscape analysis was updated to "3d_surface" graphic type
+ 
+ViaComplex >  
+  Running...
+ 
+  Results are available in the working directory at "plot.pdf"
+ 
+ViaComplex >  

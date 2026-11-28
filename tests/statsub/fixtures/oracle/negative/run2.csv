@@ -1,0 +1,23 @@
+ViaComplex V.1.0 (Beta): statistical analysis of GFAGs
+Array_1 (Exp.):;X                                       
+Array_2 (Contr.):;Y                                       
+-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;
+GFAG atributes;;;;GFAG activity;;GFAG diversity;;;GFAG comparison: activity;;;;;;;GFAG comparison: diversity
+-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;
+GFAG;GENES;M_Alpha; ;N_Alpha1;N_Alpha2;H_Alpha1;H_Alpha2; ;N_Alpha;P-Value;FDR:0.050;FDR:0.950;ORD;SIG; ;H_Alpha;P-Value;FDR:0.050;FDR:0.950;ORD;SIG
+A                                       ;       2.0;       2.0; ;      2.00;      6.00;   -0.8774;    0.9183; ;    0.2500;    0.2428;    0.0500;    0.9500;     1.000;NS ; ;  -21.4786;    0.4836;    0.0500;    0.9500;     1.000;NS 
+-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;-----------------;-----------------;-----------------;-----------------;-----------------;-----------------; ;
+No. of probes in the GeneShips:;      2
+No. of genes in all GFAGs:;      2
+No. of matched gene/probe pairs:;      2
+-----------------;-----------------;-----------------; ;
+M_Alpha: Number of GFAG elements for bootstrapping
+N_Alpha1: GFAG큦 activity level in Array-1
+N_Alpha2: GFAG큦 activity level in Array-2
+H_Alpha1: GFAG큦 diversity in Array-1
+H_Alpha2: GFAG큦 diversity in Array-2
+N_Alpha: GFAG relative activity [N_Alpha1/ (N_Alpha1+ N_Alpha2)]
+H_Alpha: GFAG relative diversity [H_Alpha1/ (H_Alpha1+ H_Alpha2)]
+FDR: False Discovery Rate
+ORD: P-Value ordering
+SIG: *(significant increase), #(significant dencrease), NS(non-significant for the FDR)
