@@ -9,11 +9,11 @@ ViaComplex analyses gene-expression data in the context of gene networks:
   shows which regions of the network change together.
 - **`landtop`**: a topological-overlap landscape that shows the tightly knit regions of a network.
 
-![A two-sample expression landscape](docs/images/builtin_two_sample.png)
+![A two-sample expression landscape](https://raw.githubusercontent.com/jvfe/viacomplex-py/main/docs/images/builtin_two_sample.png)
 
 ViaComplex 2 is a Python rewrite of ViaComplex V1.0 (2009, Fortran; Castro et al., UFRGS). It reads
 the same input files and writes the same report layout, and fixes v1.0's known defects; see
-[Differences from V1.0](docs/differences-from-v1.md).
+[Differences from V1.0](https://github.com/jvfe/viacomplex-py/blob/main/docs/differences-from-v1.md).
 
 ## Install
 
@@ -37,7 +37,7 @@ viacomplex help land                                       # options; also: abou
 
 Your own network can be a plain edge table, one link per row with both genes' coordinates
 (`gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y`), or a Medusa or Pajek file; lay it out in
-any tool you like. The example files ship with the package. **The [tutorial](docs/tutorial.md)
+any tool you like. The example files ship with the package. **The [tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md)
 walks through a full analysis**: from an expression table and a gene-set list, to your own network,
 to landscape figures, and a published example.
 
@@ -45,11 +45,11 @@ to landscape figures, and a published example.
 
 | Page | Contents |
 |---|---|
-| [Tutorial](docs/tutorial.md) | A full analysis, step by step, with the bundled example data |
-| [File formats](docs/file-formats.md) | Expression files, gene-set lists, networks (edge tables, Medusa, Pajek), and every output |
-| [Differences from V1.0](docs/differences-from-v1.md) | v1.0's `set` parameters as command options, and every intended change in results |
-| [Changelog](CHANGELOG.md) | Release notes |
-| [Modernization notes](docs/modernization/) | How each v1.0 module was rewritten and proven equivalent |
+| [Tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md) | A full analysis, step by step, with the bundled example data |
+| [File formats](https://github.com/jvfe/viacomplex-py/blob/main/docs/file-formats.md) | Expression files, gene-set lists, networks (edge tables, Medusa, Pajek), and every output |
+| [Differences from V1.0](https://github.com/jvfe/viacomplex-py/blob/main/docs/differences-from-v1.md) | v1.0's `set` parameters as command options, and every intended change in results |
+| [Changelog](https://github.com/jvfe/viacomplex-py/blob/main/CHANGELOG.md) | Release notes |
+| [Modernization notes](https://github.com/jvfe/viacomplex-py/tree/main/docs/modernization/) | How each v1.0 module was rewritten and proven equivalent |
 
 **Exit codes:** 0 success; 1 an input could not be read or is malformed (the message names the file
 and line), or an output could not be written, and then **nothing is written**; 2 invalid command
@@ -66,7 +66,7 @@ uv run pytest            # the whole suite, from this folder
 ```
 
 Without uv: `pip install . pytest pypdf && python -m pytest`. The suite is self-contained (it also
-runs from an unpacked sdist) and needs nothing beyond Python; see [`tests/README.md`](tests/README.md).
+runs from an unpacked sdist) and needs nothing beyond Python; see [`tests/README.md`](https://github.com/jvfe/viacomplex-py/blob/main/tests/README.md).
 
 The tests are in `tests/`, one folder per v1.0 module:
 
@@ -88,4 +88,4 @@ suite passes on; `uv.lock` pins the versions used in development.
 ## Licence
 
 GNU General Public License, version 3 or (at your option) any later version
-(`GPL-3.0-or-later`); see [`COPYING`](COPYING).
+(`GPL-3.0-or-later`); see [`COPYING`](https://github.com/jvfe/viacomplex-py/blob/main/COPYING).

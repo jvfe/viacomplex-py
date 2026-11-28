@@ -27,6 +27,13 @@ classifiers = [
 # numpy >= 2.0 is required: the v1.0 compatibility mode relies on NEP 50 float32 promotion.
 dependencies = ["numpy>=2.0,<3", "scipy>=1.13,<2", "matplotlib>=3.9,<4"]
 
+[project.urls]
+Homepage = "https://github.com/jvfe/viacomplex-py"
+Documentation = "https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md"
+Source = "https://github.com/jvfe/viacomplex-py"
+Issues = "https://github.com/jvfe/viacomplex-py/issues"
+Changelog = "https://github.com/jvfe/viacomplex-py/blob/main/CHANGELOG.md"
+
 [project.scripts]
 viacomplex = "viacomplex.main:main"
 
