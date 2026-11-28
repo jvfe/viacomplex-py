@@ -58,6 +58,7 @@ These are decided in the modernization brief (§7) and `analysis/viacomplex/DECI
 **land / landtop:**
 - **Unmatched nodes:** nodes without expression data, and their links, are left out of the landscape; v1.0 plotted them as the strongest "decrease". They are still listed in `file_rec.log`.
 - **Network formats:** `land` reads Pajek networks (v1.0's help text said it did, but it didn't).
+- **`--palette`** (new): `land` and `landtop` can draw with any matplotlib colormap; the default, `v1`, keeps v1.0's palettes. With another palette, cells with no data are drawn in light grey and the caption names the palette instead of v1.0's colour words.
 - **Edge tables** (new): `land` and `landtop` also read a plain table with one link per row and both genes' coordinates (`gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y`, header optional). See [File formats](file-formats.md).
 - **Built-in model join:** the model is joined to its gene table by ID, with validation. v1.0 joined them by row position.
 - **Topological overlap:** each node pair is one landscape point instead of two. TO maps then use half the neighbours (rounded up), so they keep v1.0's smoothing.

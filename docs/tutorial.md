@@ -250,6 +250,32 @@ Other figure options: `--clockw 90|180|270` rotates the map, `--xname/--yname/--
 titles, and the file type follows the name (`.pdf`, `.eps` or `.ps`). The settings used are written
 into the figure's caption, so a figure always records how it was made.
 
+### Colours
+
+By default the maps use ViaComplex V1.0's palettes (`--palette v1`): a rainbow for one-sample and
+topological-overlap maps, and 20 blue-to-red bands for two-sample maps. Rainbows are not
+colour-blind safe and suggest boundaries where the data change smoothly, so `--palette` takes any
+[matplotlib colormap](https://matplotlib.org/stable/users/explain/colors/colormaps.html) name
+instead:
+
+```bash
+viacomplex land expression_a_b.dat --samp 2 --palette RdBu_r --landfile two_sample_rdbu.pdf
+viacomplex land expression_a.dat --palette viridis --landfile one_sample_viridis.pdf
+viacomplex landtop stab_network.dat --palette cividis --landfile overlap_cividis.pdf
+```
+
+![The same maps with RdBu_r, viridis and cividis](images/palettes.png)
+
+- **Two-sample maps** are centred on 0.5 (no change), so a diverging palette such as `RdBu_r` or
+  `coolwarm` shows increases and decreases symmetrically.
+- **One-sample and overlap maps** go from low to high: `viridis`, `cividis` and `magma` are
+  perceptually uniform and colour-blind safe.
+- With a palette other than `v1`, cells with no data at all are drawn in light grey, so the
+  background is not read as a value, and the caption names the palette. The map still fades towards
+  0 at the network's edge (how sharply is set by `--contrast`), which a diverging palette shows as a
+  thin rim of its low colour.
+- Add `_r` to any name to reverse it (`viridis_r`).
+
 To make your own plots, `--points` also writes the landscape points as CSV (`x,y,exp,ctr,kind`, where
 `kind` is `node` or `link`):
 

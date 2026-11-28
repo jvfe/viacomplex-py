@@ -14,6 +14,8 @@ files and writes its report layout; every intended change from v1.0 is listed in
 - Pajek networks in `land` (v1.0's help promised them; v1.0 did not read them).
 - Edge tables as networks in `land` and `landtop`: one link per row with both genes' coordinates
   (`gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y`), header optional, extra columns ignored.
+- `--palette` for `land` and `landtop`: any matplotlib colormap (e.g. `viridis`, `cividis`, `RdBu_r`);
+  the default `v1` keeps v1.0's palettes.
 - Documentation: a [tutorial](docs/tutorial.md) with a full analysis, [file formats](docs/file-formats.md),
   and per-module [modernization notes](docs/modernization/).
 

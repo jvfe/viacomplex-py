@@ -96,6 +96,6 @@ XPC   0.512  0.304
   - undefined values print `NA`;
   - the title names v2 (`ViaComplex V.2.0: …`); `--compat-v1` keeps v1.0's title;
   - one extra line, `Bootstrap seed:;N`.
-- **The figure** (`--landfile`): an A4 page with the landscape and v1.0's caption. Two-sample maps use v1.0's 20-band blue-to-red palette.
+- **The figure** (`--landfile`): an A4 page with the landscape and v1.0's caption. By default, two-sample maps use v1.0's 20-band blue-to-red palette and the other maps DISLIN's RAIN table; `--palette` picks any matplotlib colormap instead (the caption then names it).
 - **`file_rec.log`** (land): the nodes with no data. It is written only when there are some. After a clean run, a record log left by an earlier ViaComplex run is removed (with a note); any other file at that path is left alone.
 - **`--points` CSV** (land: `x,y,exp,ctr,kind`; landtop: `x,y,to,i,j`, where i and j are 0-based node indices).

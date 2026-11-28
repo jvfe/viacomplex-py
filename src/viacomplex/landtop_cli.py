@@ -136,7 +136,8 @@ def _landtop(args: argparse.Namespace) -> int:
         caption = Caption(overlap=True, builtin_model=builtin, settings=settings_from(args))
         staged.append(StagedWrite(landfile, lambda p: draw(
             landscape, p, caption, clockw=args.clockw, plot_type=args.plot_type,
-            names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower())))
+            names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower(),
+            palette=args.palette)))
         commit_all(staged)
     except MemoryError:
         for s in staged:

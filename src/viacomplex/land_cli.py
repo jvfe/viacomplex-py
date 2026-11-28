@@ -114,7 +114,8 @@ def _land(args: argparse.Namespace) -> int:
             staged.append(StagedWrite(args.points, lambda p: write_points_csv(points, p)))
         staged.append(StagedWrite(landfile, lambda p: draw(
             landscape, p, caption, clockw=args.clockw, plot_type=args.plot_type,
-            names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower())))
+            names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower(),
+            palette=args.palette)))
         commit_all(staged)   # log, points, then the figure (the main output) last
     except MemoryError:
         for s in staged:
