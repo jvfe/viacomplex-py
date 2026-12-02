@@ -18,13 +18,15 @@ the same input files and writes the same report layout, and fixes v1.0's known d
 
 ## Install
 
-Python 3.11 or newer. From this folder:
+Python 3.11 or newer. From [PyPI](https://pypi.org/project/viacomplex/):
 
 ```bash
-pip install .            # or: uv pip install .
+pip install viacomplex          # or: uv pip install viacomplex
 ```
 
-This installs the `viacomplex` command (NumPy, SciPy and matplotlib come with it).
+This installs the `viacomplex` command (NumPy, SciPy and matplotlib come with it). To install just
+the command in its own environment, use `uv tool install viacomplex` or `pipx install viacomplex`.
+The development version: `pip install git+https://github.com/jvfe/viacomplex-py`.
 
 ## Quick start
 
@@ -67,7 +69,7 @@ uv sync                  # creates .venv with the dev tools (pytest, pypdf)
 uv run pytest            # the whole suite, from this folder
 ```
 
-Without uv: `pip install . pytest pypdf && python -m pytest`. The suite is self-contained (it also
+Without uv: `pip install . pytest pypdf && python -m pytest` from a clone of the repository. The suite is self-contained (it also
 runs from an unpacked sdist) and needs nothing beyond Python; see [`tests/README.md`](https://github.com/jvfe/viacomplex-py/blob/main/tests/README.md).
 Releases are published by pushing a version tag; see [`docs/releasing.md`](https://github.com/jvfe/viacomplex-py/blob/main/docs/releasing.md).
 

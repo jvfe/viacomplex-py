@@ -14,14 +14,16 @@ It takes about five minutes. Every command below was run as shown, and the outpu
 
 ## 0. Install
 
-ViaComplex needs Python 3.11 or newer. From the package folder (the one with `pyproject.toml`):
+ViaComplex needs Python 3.11 or newer. Install it from [PyPI](https://pypi.org/project/viacomplex/),
+preferably in a virtual environment:
 
 ```bash
-pip install .            # or: uv pip install .
+pip install viacomplex          # or: uv pip install viacomplex
 viacomplex --help
 ```
 
-This installs the `viacomplex` command. Step 4 also uses [networkx](https://networkx.org) to lay out a
+This installs the `viacomplex` command. (Step 1 copies the example files with `python`, so install
+ViaComplex into the Python you run; with `uv tool install` or `pipx`, use that tool's Python.) Step 4 also uses [networkx](https://networkx.org) to lay out a
 network (any layout tool works); it is not a ViaComplex dependency, so install it if you want to
 follow that step: `pip install networkx`.
 
