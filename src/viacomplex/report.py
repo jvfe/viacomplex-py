@@ -44,16 +44,20 @@ NOT_FOUND_HEADER = [" ", " ", _WARNING_RULE, " WARNING!!!", " There are genes no
 
 
 def write_stat_csv(result: StatResult, path: str | Path, *, labels: tuple[str, str],
-                   fdrcut: float) -> None:
+                   fdrcut: float, signals: str = "") -> None:
     """Write the report, replacing any existing file (RULE-067). The file is written to a
     temporary name in the same directory and renamed into place, so a failed write never
     leaves a truncated report or destroys the previous one."""
-    data = ("\n".join(render_stat_csv(result, labels=labels, fdrcut=fdrcut)) + "\n").encode(ENCODING)
+    lines = render_stat_csv(result, labels=labels, fdrcut=fdrcut, signals=signals)
+    data = ("\n".join(lines) + "\n").encode(ENCODING)
     atomic_write(path, lambda tmp: Path(tmp).write_bytes(data))
 
 
 
-def render_stat_csv(result: StatResult, *, labels: tuple[str, str], fdrcut: float) -> list[str]:
+def render_stat_csv(result: StatResult, *, labels: tuple[str, str], fdrcut: float,
+                    signals: str = "") -> list[str]:
+    """`signals` describes how the signals were prepared (log2 input, min signal, pseudocount);
+    the report records it on a 'Signals:' line when there is any."""
     fmt = _Formatter(result.compat_v1)
     lo, hi = f"FDR:{fdrcut:5.3f}", f"FDR:{1 - fdrcut:5.3f}"
     lines = [
@@ -73,6 +77,8 @@ def render_stat_csv(result: StatResult, *, labels: tuple[str, str], fdrcut: floa
     ]
     if not result.compat_v1:   # Q2c; v1 had no seed, and compat output keeps v1's exact layout
         lines.append(f"Bootstrap seed:;{result.seed}")
+        if signals:
+            lines.append(f"Signals:;{signals}")
     lines += [DASH_SHORT, *GLOSSARY]
     if not result.compat_v1:   # '#' is decided by a lower-tail p that has no column (2026-11-28)
         lines.append("SIG #: decided by the lower-tail bootstrap p-value (draws below the observed "

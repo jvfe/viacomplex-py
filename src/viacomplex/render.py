@@ -137,6 +137,7 @@ class Caption:
     build: str = "edgenode"
     settings: Settings = Settings()
     palette: str = PALETTE_V1
+    signals: str = ""        # how the signals were prepared (land --log2 / --min-signal / --pseudocount)
 
 
 def caption_text(c: Caption) -> str:
@@ -159,6 +160,8 @@ def caption_text(c: Caption) -> str:
            f'"{c.plot_type}", ')
     if c.palette != PALETTE_V1:
         gen += f'palette "{c.palette}", '
+    if c.signals:
+        gen += f'signals "{c.signals}", '
     if c.overlap:
         return ("Figure 1. Landscape analysis of gene/protein interaction networks. " + net +
                 "Color gradient (Z-axis) represents Topological Overlap (TO) values distributed onto "

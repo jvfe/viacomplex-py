@@ -3,6 +3,10 @@
 Rules: RULE-044, RULE-046 (list per idmode), RULE-047/RULE-034 ('/' is ordinary, Q5),
 RULE-048 (empty files), RULE-049 (header labels), RULE-050 (four fields per data line),
 RULE-051 (GFAG pairs), RULE-053 (the reader keeps duplicates; stats.analyze counts them once). IDs are never truncated (RULE-001, Q5).
+
+New in v2 (none of it changes a v1.0 file read with the defaults): signal columns chosen by header
+name with replicates averaged (`Columns`), log2 input (`log2=True`), and an optional minimum-signal
+filter and pseudocount (`adjust_signals`).
 """
 
 from __future__ import annotations
@@ -56,6 +60,22 @@ class Expression:
     probe_ids: list[str]
     gene_ids: list[str]
     signals: np.ndarray       # shape (n_probes, samples), float64
+    extra_columns: tuple[str, ...] = ()   # v1.0 layout: header fields after the fourth (not read)
+
+
+V1_LAYOUT = ("probe", "gene", "experiment", "control")
+LOG2_MAX = 64.0   # a log2 value above this (2^64) cannot be an expression level
+
+
+@dataclass(frozen=True)
+class Columns:
+    """Signal columns chosen by header name (new in v2), instead of v1.0's fixed layout
+    `probe gene experiment control`. Several columns per condition are replicates: each row's
+    signal is their mean. `gene` defaults to the first column; there is no probe column."""
+
+    exp: tuple[str, ...]
+    ctr: tuple[str, ...] = ()
+    gene: str | None = None
 
 
 def _fields(line: str) -> list[str]:
@@ -110,14 +130,20 @@ def check_name(token: str, line: int, what: str) -> None:
 _no_separator = check_name   # the name used before V2-001
 
 
-def read_expression(path: str | Path, *, samples: int = 2, nonnegative: bool = False) -> Expression:
+def read_expression(path: str | Path, *, samples: int = 2, nonnegative: bool = False,
+                    columns: Columns | None = None, log2: bool = False) -> Expression:
     """Read `header` then `probe gene signal_1 [signal_2] [ignored...]` lines (RULE-049/050).
     `samples` is the number of signal columns read: 2 for stat and two-sample land, 1 for
     one-sample land, where any further column is ignored (RULE-054). `nonnegative` rejects
-    negative signals with their line number (the commands' default mode)."""
+    negative signals with their line number (the commands' default mode).
+
+    `columns` (new in v2) reads the columns named in the header instead, averaging replicates;
+    `log2` converts log2 values to amounts (2**x) before any averaging."""
     if samples not in (1, 2):
         raise ValueError("samples must be 1 or 2")
     header, body = _data_lines(Path(path), "expression")
+    if columns is not None:
+        return _read_named(header, body, samples, columns, nonnegative, log2)
     labels = (header[2] if len(header) > 2 else "", header[3] if len(header) > 3 else "")
     for label in labels:
         check_name(label, 0, "array label")
@@ -132,13 +158,16 @@ def read_expression(path: str | Path, *, samples: int = 2, nonnegative: bool = F
         if len(f) < want:
             expected = "two signal values" if samples == 2 else "a signal value"
             raise InputFormatError(
-                f"expected probe, gene and {expected}, found {len(f)} field(s)", n)
+                f"expected probe, gene and {expected}, found {len(f)} field(s) (to choose columns "
+                f"by name, use --exp and --ctr)", n)
         try:
             row = tuple(parse_real(v) for v in f[2:want])
         except ValueError:
             raise InputFormatError(f"signal values must be numbers: {short(' '.join(f[2:want]))}", n) from None
+        if log2:
+            row = tuple(_unlog2(v, n) for v in row)
         if nonnegative and any(v < 0 for v in row):
-            raise InputFormatError("signals must be non-negative (intensities, not log ratios)", n)
+            raise InputFormatError(_NEGATIVE, n)
         values.append(row)
         check_name(f[0], n, "probe ID")
         check_name(f[1], n, "gene ID")
@@ -146,7 +175,114 @@ def read_expression(path: str | Path, *, samples: int = 2, nonnegative: bool = F
         genes.append(f[1])
     if not values:
         raise InputFormatError("expression file has a header but no data lines")   # RULE-048
-    return Expression(labels, probes, genes, np.array(values, dtype=np.float64).reshape(-1, samples))
+    return Expression(labels, probes, genes, np.array(values, dtype=np.float64).reshape(-1, samples),
+                      tuple(header[len(V1_LAYOUT):]))
+
+
+_NEGATIVE = ("signals must be non-negative (intensities or normalised counts, not log values; for "
+             "log2 values use --log2)")
+
+
+def _unlog2(value: float, line: int) -> float:
+    if value > LOG2_MAX:
+        raise InputFormatError(f"--log2: {value:g} cannot be a log2 value (2^{value:g}); are the "
+                               f"signals already linear?", line)
+    return 2.0 ** value
+
+
+def _unquote(token: str) -> str:
+    """R's write.csv and spreadsheets quote text: "TP53" is TP53 (named-column files only)."""
+    return token[1:-1] if len(token) >= 2 and token[0] == token[-1] == '"' else token
+
+
+def _read_named(header: list[str], body: list[str], samples: int, columns: Columns,
+                nonnegative: bool, log2: bool) -> Expression:
+    header = [_unquote(h) for h in header]
+    first = next((_fields(line) for line in body if line.strip()), [])
+    if len(first) == len(header) + 1:   # R write.table / pandas: no name above the row-name column
+        header = [""] + header
+
+    def index(name: str, option: str) -> int:
+        hits = [i for i, h in enumerate(header) if h == name]
+        if not hits:
+            shown = ", ".join(h for h in header[:12] if h) + (", ..." if len(header) > 12 else "")
+            raise InputFormatError(f"{option}: no column named {short(name)} in the header "
+                                   f"(columns: {shown})")
+        if len(hits) > 1:
+            raise InputFormatError(f"{option}: {len(hits)} columns are named {short(name)}")
+        return hits[0]
+
+    if not columns.exp:
+        raise ValueError("Columns needs at least one experiment column")
+    if samples == 2 and not columns.ctr:
+        raise ValueError("two-sample input needs at least one control column")
+    gene = 0 if columns.gene is None else index(columns.gene, "--gene-col")
+    exp = [index(c, "--exp") for c in columns.exp]
+    ctr = [index(c, "--ctr") for c in columns.ctr] if samples == 2 else []
+    for option, chosen in (("--exp", exp), ("--ctr", ctr)):
+        if len(set(chosen)) < len(chosen):
+            raise InputFormatError(f"{option} names a column twice")
+        if gene in chosen:
+            raise InputFormatError(f"{option}: column {short(header[gene])} is the gene column")
+    both = sorted(set(exp) & set(ctr))
+    if both:
+        raise InputFormatError(f"column {short(header[both[0]])} is in both --exp and --ctr")
+    labels = ("+".join(columns.exp), "+".join(columns.ctr) if samples == 2 else "")
+    for label in labels:
+        check_name(label, 0, "array label")
+
+    genes: list[str] = []
+    values: list[tuple[float, ...]] = []
+    for n, line in enumerate(body, start=1):
+        f = [_unquote(x) for x in _fields(line)]
+        if not f:
+            raise InputFormatError("blank line in the expression data", n)
+        if len(f) != len(header):
+            raise InputFormatError(f"expected {len(header)} fields as in the header, found {len(f)} "
+                                   f"(empty values are not allowed)", n)
+        groups = [exp] + ([ctr] if samples == 2 else [])
+        row = []
+        for idx in groups:
+            try:
+                vals = [parse_real(f[i]) for i in idx]
+            except ValueError:
+                raise InputFormatError(f"signal values must be numbers: "
+                                       f"{short(' '.join(f[i] for i in idx))}", n) from None
+            if log2:
+                vals = [_unlog2(v, n) for v in vals]
+            if nonnegative and any(v < 0 for v in vals):
+                raise InputFormatError(_NEGATIVE, n)
+            row.append(math.fsum(vals) / len(vals))
+        if not f[gene]:
+            raise InputFormatError("empty gene ID", n)
+        check_name(f[gene], n, "gene ID")
+        genes.append(f[gene])
+        values.append(tuple(row))
+    if not values:
+        raise InputFormatError("expression file has a header but no data lines")   # RULE-048
+    return Expression(labels, list(genes), genes, np.array(values, dtype=np.float64).reshape(-1, samples))
+
+
+def looks_log_scaled(expr: Expression) -> bool:
+    """True for genome-scale data whose signals are all small and not whole numbers: what log2
+    intensities (RMA), log-CPM or VST values look like. Amounts are never all below 32 there."""
+    s = expr.signals
+    return s.shape[0] >= 50 and float(s.max()) <= 32.0 and bool(np.any(s != np.round(s)))
+
+
+def adjust_signals(expr: Expression, *, min_signal: float | None = None,
+                   pseudocount: float = 0.0) -> tuple[Expression, int]:
+    """Optional low-signal handling (new in v2, off by default): rows whose signals are all below
+    `min_signal` are left out (as if not measured), then `pseudocount` is added to every signal.
+    Returns the adjusted matrix and the number of rows left out."""
+    s = expr.signals
+    keep = np.ones(len(s), dtype=bool) if min_signal is None else (s >= min_signal).any(axis=1)
+    if not keep.any():
+        raise InputFormatError(f"every row has all its signals below --min-signal {min_signal:g}")
+    kept = np.flatnonzero(keep)
+    adjusted = Expression(expr.labels, [expr.probe_ids[i] for i in kept],
+                          [expr.gene_ids[i] for i in kept], s[keep] + pseudocount, expr.extra_columns)
+    return adjusted, int(len(s) - len(kept))
 
 
 def read_gfags(path: str | Path) -> list[tuple[str, str]]:

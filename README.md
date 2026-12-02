@@ -31,6 +31,7 @@ This installs the `viacomplex` command (NumPy, SciPy and matplotlib come with it
 ```bash
 viacomplex stat expression_a_b.dat gfags.dat --seed 1      # gene-set statistics -> stat.csv
 viacomplex land expression_a_b.dat --samp 2                # landscape of the built-in network -> plot.pdf
+viacomplex stat counts.tsv gfags.dat --exp trt_1,trt_2 --ctr ctrl_1,ctrl_2  # RNA-seq matrix, replicates averaged
 viacomplex land expression_a_b.dat my_network.tsv --samp 2 # ... of your own network
 viacomplex landtop my_network.tsv                          # topological overlap -> plot.pdf
 viacomplex help land                                       # options; also: about, citations, version

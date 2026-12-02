@@ -39,6 +39,7 @@ under short names, because the legacy tokenizer ends a line at `/` (RULE-034).
 | File | What it pins |
 |---|---|
 | `test_io.py` | `read_expression`, `read_gfags`, `gfag_file_for`: RULE-001 (no truncation), 034/047 (Q5, `/` is ordinary), 044, 046 (Q2g), 048, 049, 050, 051, 053 |
+| `test_expression_columns.py` | New in v2: `Columns` (named columns, replicate means, R/pandas exports), `log2`, `looks_log_scaled`, `adjust_signals` (`--min-signal`, `--pseudocount`). The commands are tested in `tests/ViaComplex_cl/test_expression_options.py` |
 | `test_stats_observed.py` | M, m, N1/N2, H1/H2, N_alpha, H_alpha, counts, not-found, duplicates counted once, negative signals rejected: RULE-001, 002 (Q2a), 003 (Q2b), 052 (Q2h), 053, 072, 073 |
 | `test_stats_bootstrap.py` | gene-level uniform seeded null, `(c+1)/(n_def+1)` for both tails, `n_def`, the `min(100, nboot)` floor: RULE-004 (Q2c), 005 (Q2d), 006 (Q2e) |
 | `test_stats_ranks_fdr.py` | ORD, FDR columns, BH step-up on p (`*`) and on p_low (`#`), NA exclusion: RULE-007, 008 (Q2f), 038 |

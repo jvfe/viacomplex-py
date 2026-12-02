@@ -2,7 +2,7 @@
 
 This tutorial takes one gene-expression experiment through a complete ViaComplex analysis:
 
-1. [Get the example data](#1-get-the-example-data)
+1. [Get the example data](#1-get-the-example-data), and [what changes for RNA-seq](#your-own-data-rna-seq-and-other-gene--sample-tables)
 2. [Test gene sets for changes in activity and diversity](#2-gene-set-statistics-stat) (`stat`)
 3. [Map the expression onto the built-in gene network](#3-expression-landscape-of-the-built-in-network-land) (`land`)
 4. [Use your own network](#4-use-your-own-network): from an interaction list and a layout to an edge table
@@ -62,6 +62,42 @@ Apoptosis   AKT1
 
 Gene IDs are matched exactly (case-sensitive) between files. All formats are described in
 [File formats](file-formats.md).
+
+### Your own data: RNA-seq and other gene × sample tables
+
+ViaComplex was written for microarrays, but what it compares is amounts, so RNA-seq works once the
+values are on a linear scale and comparable between samples. A typical count matrix has one row
+per gene and one column per sample:
+
+```
+gene_id  ctrl_1  ctrl_2  ctrl_3  trt_1  trt_2  trt_3
+TP53     118     131     125     301    288    310
+```
+
+Name the columns of each condition; replicates are averaged:
+
+```bash
+viacomplex stat counts.tsv gfags.dat --exp trt_1,trt_2,trt_3 --ctr ctrl_1,ctrl_2,ctrl_3 --seed 1
+viacomplex land counts.tsv --samp 2 --exp trt_1,trt_2,trt_3 --ctr ctrl_1,ctrl_2,ctrl_3
+```
+
+The gene ID is the first column unless you name another with `--gene-col`. Tables written by R
+(`write.csv`, `write.table`) or pandas can be used as they are.
+
+- **Use normalised amounts:** TPM, CPM, or DESeq2's normalised counts (`counts(dds, normalized = TRUE)`). Raw counts mix expression with sequencing depth.
+- **Not log values:** log-CPM, VST or rlog values shrink every ratio, so the maps fade towards "no change". If log2 values are all you have, add `--log2` (for `log2(x + 1)` values that is the same as a pseudocount of 1). ViaComplex warns when the data look log-scaled.
+- **Low counts are noisy:** 1 read against 0 is z = a/(a + b) = 1, the strongest possible increase. Two optional remedies, both off by default:
+  - `--pseudocount 1` adds 1 to every signal: 1 vs 0 becomes 2 vs 1 (z = 0.67), while 1000 vs 500 hardly moves.
+  - `--min-signal S` leaves out genes whose signals are all below S, on the scale of your data. They no longer count in their gene sets or appear on the network: on 20,000 simulated genes, `--min-signal 10` dropped 121 of the 394 genes in `gfags.dat`.
+
+  Either one is recorded in `stat.csv` and in the figure caption.
+- **Gene IDs** must match the gene-set list or network exactly. Strip Ensembl version suffixes
+  (`ENSG00000141510.17` → `ENSG00000141510`) first. The bundled gene sets and network date from
+  2009; for current gene sets, give `stat` your own two-column list as its second argument (e.g. MSigDB
+  sets, one `set gene` row per member).
+
+If you forget to name the columns, the file is read in v1.0's layout and ViaComplex warns that the
+extra columns were ignored.
 
 ## 2. Gene-set statistics (`stat`)
 

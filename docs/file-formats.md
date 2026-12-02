@@ -17,7 +17,37 @@ ID          Gene   MCF7_High  MCF7_Control
 - Column 3 is the experiment signal. Column 4 is the control signal: `stat` and `land --samp 2` need it, and `land --samp 1` ignores it (control fixed at 1).
 - Header fields 3 and 4 become the array labels in `stat.csv`.
 - A gene with several probes takes the mean of its probes.
-- Signals must be finite, non-negative numbers (intensities, not log ratios; zeros are fine). Fortran `1.5D2` notation is accepted.
+- Signals must be finite, non-negative numbers: amounts such as intensities or normalised counts, not log values (zeros are fine). Fortran `1.5D2` notation is accepted.
+- If the header has more than four columns, the extra ones are ignored with a warning: a gene × samples matrix needs the named columns below.
+
+#### Named columns (new in v2): gene × samples matrices and replicates
+
+```
+gene_id  ctrl_1  ctrl_2  trt_1  trt_2
+TP53     120     130     300    310
+BRCA1    50      54      20     22
+```
+
+`--exp trt_1,trt_2 --ctr ctrl_1,ctrl_2` reads the columns with those header names instead of the
+fixed layout (`land --samp 1` takes `--exp` only).
+
+- Several columns per condition are replicates: each row's signal is their mean.
+- The gene ID is the first column, or the one named by `--gene-col`. There is no probe column; a gene on several rows still takes their mean.
+- Every row must have as many fields as the header (empty values are not allowed). Text in double quotes is unquoted.
+- Exports from R and pandas are read as they are: `write.csv` (quoted, empty name above the row names), and `write.table` / `to_csv`, whose header has no name above the row names.
+- `stat.csv` labels the arrays with the column names joined by `+` (`trt_1+trt_2`).
+
+#### Preparing the signals (new in v2)
+
+Applied in this order, all off by default:
+
+1. `--log2`: the values are log2 levels and are converted to amounts (2^x) before replicates are averaged. Negative log values are fine; a value above 64 is an error. For `log2(x + 1)` data, 2^x is x + 1, the same as `--pseudocount 1` on the original values.
+2. `--min-signal S`: a row whose signals (after averaging) are all below S is left out, as if it was not measured: `stat` lists its genes as not found, and `land` leaves its node out.
+3. `--pseudocount C`: C is added to every signal. This calms the z = a/(a + b) of low counts (1 vs 0 is z = 1; with C = 1 it is 2 vs 1, z = 0.67) and barely moves high ones.
+
+Whatever was used is recorded on a `Signals:` line in `stat.csv` and in the `land` caption. Without
+`--log2`, genome-scale data whose signals are all below 32 and not whole numbers get a warning that
+they look log-scaled.
 
 ### Gene-set list (`stat`, optional second argument)
 

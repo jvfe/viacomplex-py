@@ -76,6 +76,11 @@ These are decided in the modernization brief (§7) and `analysis/viacomplex/DECI
 - **Report title:** `stat.csv` says `ViaComplex V.2.0`, so v1.0 and v2 reports can be told apart. The p-values differ by design.
 - **Figures** are drawn with matplotlib, not DISLIN. What matches v1.0: the page (A4 portrait), orientation, captions, the two-sample 20-band palette, DISLIN's RAIN colour table for one-sample and topological-overlap maps (byte for byte), and the flat map's 2x2 interpolated cells (DISLIN's `crvmat`, checked against DISLIN itself). What still differs: fonts, the 3D surface's camera and shading, and the network's size in the frame (it follows the coordinate scaling above; `--zoom 100` comes close to v1.0's framing for networks laid out around the origin). See the UAT in `analysis/viacomplex/phase3-uat.md`.
 
+**Expression input (stat and land, new):**
+- **Columns by name:** `--exp` and `--ctr` read the named header columns of any table (a gene × samples matrix from RNA-seq, R or pandas), averaging replicates; `--gene-col` names the gene column. Without them v1.0's layout is read as before, with a warning when the header has more than four columns.
+- **`--log2`** converts log2 values to amounts. Without it, data that look log-scaled get a warning.
+- **`--min-signal` and `--pseudocount`** (off by default) handle low counts; whatever was used is recorded in `stat.csv` and the caption. See [File formats](file-formats.md).
+
 **Everywhere:**
 - **No silent overwrites:** an output may not overwrite an input file or an `.ini` file, and an output path that is a symbolic link is refused (so a link planted in a received folder cannot redirect a write). Outputs are written atomically, so a failed run leaves earlier results intact.
 - **Better input errors:** errors give the file and line number. An empty file is a clean error (v1.0 crashed).

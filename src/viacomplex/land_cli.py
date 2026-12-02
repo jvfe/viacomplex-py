@@ -14,9 +14,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from viacomplex._cli import (EXIT_INPUT, Parser, StagedWrite, UsageError, check_output, commit_all,
-                             check_optional_output, input_error, run)
-from viacomplex.io import InputFormatError, read_expression
+from viacomplex._cli import (EXIT_INPUT, Parser, StagedWrite, UsageError, add_expression_options,
+                             check_output, commit_all, check_optional_output, input_error,
+                             load_expression, run)
+from viacomplex.io import InputFormatError
 from viacomplex.land import (BUILDS, IDMODES, ModelError, landscape_points, load_builtin_model,
                              is_record_log, write_points_csv, write_record_log)
 from viacomplex.grid import LandscapeError, rasterise
@@ -41,7 +42,8 @@ def add_land_command(commands) -> argparse.ArgumentParser:
                     "network of your own (an edge table, Medusa or Pajek file), and draw the landscape figure (optionally also "
                     "write the landscape points with --points).")
     land.add_argument("expression", type=Path, help="expression file: header, then "
-                      "'probe gene signal1 [signal2]' lines")
+                      "'probe gene signal1 [signal2]' lines, or any table with the columns named by "
+                      "--exp (and --ctr)")
     land.add_argument("network", type=Path, nargs="?",
                       help="network: an edge table (gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y), "
                            "Medusa or Pajek (default: the built-in model)")
@@ -55,6 +57,7 @@ def add_land_command(commands) -> argparse.ArgumentParser:
     land.add_argument("--record-log", type=Path, default=Path("file_rec.log"),
                       help="log of nodes with no data; written when there are any, removed when "
                            "a run has none (default file_rec.log)")
+    add_expression_options(land, one_sample=True)
     add_figure_options(land)
     land.add_argument("--compat-v1", action="store_true", help=argparse.SUPPRESS)
     land.set_defaults(handler=_land, prog_name=land.prog)
@@ -76,7 +79,7 @@ def _land(args: argparse.Namespace) -> int:
         raise UsageError("--record-log must differ from the other outputs")
 
     try:
-        expr = read_expression(args.expression, samples=args.samples, nonnegative=not args.compat_v1)
+        expr, signals = load_expression(args, samples=args.samples)
     except (OSError, InputFormatError) as exc:
         return input_error(PROG, args.expression, exc)
     try:
@@ -101,7 +104,7 @@ def _land(args: argparse.Namespace) -> int:
     except LandscapeError as exc:
         return input_error(PROG, args.expression, exc)
     caption = Caption(overlap=False, builtin_model=args.network is None, build=args.build,
-                      settings=settings_from(args))
+                      settings=settings_from(args), signals=signals)
     # Stage every output before replacing any, so a failure leaves all existing files as they were.
     staged: list[StagedWrite] = []
     try:

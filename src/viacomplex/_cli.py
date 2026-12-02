@@ -16,6 +16,8 @@ import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
+from viacomplex.io import Columns, adjust_signals, looks_log_scaled, read_expression
+
 EXIT_OK, EXIT_INPUT, EXIT_USAGE = 0, 1, 2
 
 
@@ -230,3 +232,91 @@ def _mode_for(target: Path) -> int:
         return stat.S_IMODE(os.lstat(target).st_mode) & 0o777 & ~_UMASK
     except FileNotFoundError:
         return 0o666 & ~_UMASK
+
+
+# --- expression columns and signals (stat, land; new in v2) -------------------------------------
+
+def _column_names(text: str) -> tuple[str, ...]:
+    names = tuple(part.strip() for part in text.split(","))
+    if not all(names):
+        raise argparse.ArgumentTypeError(f"expected comma-separated column names, got {text!r}")
+    return names
+
+
+def _non_negative(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"must be a number, got {text!r}") from None
+    if not (value >= 0 and value != float("inf")):
+        raise argparse.ArgumentTypeError(f"must be a non-negative number, got {text!r}")
+    return value
+
+
+def add_expression_options(parser: argparse.ArgumentParser, *, one_sample: bool) -> None:
+    """--exp/--ctr/--gene-col choose columns by header name; --log2, --min-signal and --pseudocount
+    prepare the signals. With none of them, v1.0's layout and values are read unchanged."""
+    g = parser.add_argument_group(
+        "expression columns and signals",
+        "By default the file is read in v1.0's layout: probe, gene, experiment, control. For a "
+        "gene x samples matrix (e.g. RNA-seq) name the columns instead; replicates are averaged.")
+    g.add_argument("--exp", type=_column_names, metavar="COLS",
+                   help="experiment column(s) by header name, comma-separated")
+    g.add_argument("--ctr", type=_column_names, metavar="COLS",
+                   help="control column(s) by header name, comma-separated"
+                        + (" (with --samp 2)" if one_sample else ""))
+    g.add_argument("--gene-col", metavar="NAME",
+                   help="gene ID column, with --exp (default: the first column)")
+    g.add_argument("--log2", action="store_true",
+                   help="the signals are log2 values: use 2^x (for log2(x+1) data this equals "
+                        "--pseudocount 1)")
+    g.add_argument("--min-signal", type=_non_negative, metavar="S",
+                   help="leave out rows whose signals are all below S (off by default)")
+    g.add_argument("--pseudocount", type=_non_negative, metavar="C", default=0.0,
+                   help="add C to every signal (default 0)")
+
+
+def load_expression(args: argparse.Namespace, samples: int):
+    """Check the expression options (UsageError), read the file and prepare its signals.
+    Returns (Expression, note): the note describes the preparation for the report or caption ('' when
+    there is none). Warnings go to stderr. Raises OSError / InputFormatError from the reader."""
+    named = args.exp is not None or args.ctr is not None or args.gene_col is not None
+    prepared = args.log2 or args.min_signal is not None or args.pseudocount > 0
+    if args.compat_v1 and (named or prepared):
+        raise UsageError("--compat-v1 reads v1.0's layout and values only; drop --exp, --ctr, "
+                         "--gene-col, --log2, --min-signal and --pseudocount")
+    columns = None
+    if named:
+        if args.exp is None:
+            raise UsageError("--ctr and --gene-col need --exp (the experiment column(s))")
+        if samples == 2 and args.ctr is None:
+            raise UsageError("--exp needs --ctr for a two-sample comparison")
+        if samples == 1 and args.ctr is not None:
+            raise UsageError("--ctr needs --samp 2 (one-sample landscapes have no control)")
+        columns = Columns(exp=args.exp, ctr=args.ctr or (), gene=args.gene_col)
+
+    expr = read_expression(args.expression, samples=samples, nonnegative=not args.compat_v1,
+                           columns=columns, log2=args.log2)
+    if args.compat_v1:
+        return expr, ""
+    if columns is None and expr.extra_columns:
+        extra = ", ".join(expr.extra_columns[:5]) + (", ..." if len(expr.extra_columns) > 5 else "")
+        print(f"warning: {args.expression} has {len(expr.extra_columns) + 4} columns, but only the "
+              f"first four are read (probe, gene, experiment, control); ignored: {extra}. For a gene x "
+              f"samples matrix (e.g. RNA-seq), choose the columns with --exp and --ctr.", file=sys.stderr)
+    if not args.log2 and looks_log_scaled(expr):
+        print(f"warning: the signals in {args.expression} look log-scaled (all below 32, not whole "
+              f"numbers). ViaComplex compares amounts; if these are log2 values, add --log2.",
+              file=sys.stderr)
+    expr, left_out = adjust_signals(expr, min_signal=args.min_signal, pseudocount=args.pseudocount)
+    if left_out:
+        print(f"note: {left_out} row(s) with all signals below --min-signal {args.min_signal:g} were "
+              f"left out.", file=sys.stderr)
+    parts = []
+    if args.log2:
+        parts.append("log2 input")
+    if args.min_signal is not None:
+        parts.append(f"min signal {args.min_signal:g} ({left_out} rows left out)")
+    if args.pseudocount > 0:
+        parts.append(f"pseudocount {args.pseudocount:g}")
+    return expr, ", ".join(parts)

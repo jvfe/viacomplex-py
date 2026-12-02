@@ -16,8 +16,9 @@ import math
 import sys
 from pathlib import Path
 
-from viacomplex._cli import EXIT_INPUT, Parser, check_output, input_error, run
-from viacomplex.io import IDMODES, InputFormatError, gfag_file_for, read_expression, read_gfags
+from viacomplex._cli import (EXIT_INPUT, Parser, add_expression_options, check_output, input_error,
+                             load_expression, run)
+from viacomplex.io import IDMODES, InputFormatError, gfag_file_for, read_gfags
 from viacomplex.report import write_stat_csv
 from viacomplex.stats import analyze
 
@@ -25,7 +26,7 @@ NBOOT_MIN, NBOOT_MAX, NBOOT_DEFAULT = 1000, 100000, 5000   # RULE-037
 FDRCUT_DEFAULT = 0.05                                      # RULE-038
 PROG = "viacomplex"
 USAGE = ("viacomplex stat <expression> [gfagfile] [--nboot N] [--fdrcut F] [--idmode MODE] "
-         "[--statfile PATH] [--seed N]")
+         "[--statfile PATH] [--seed N] [--exp COLS --ctr COLS] [--log2] ...")
 
 
 def _nboot(text: str) -> int:
@@ -72,7 +73,8 @@ def add_stat_command(commands) -> argparse.ArgumentParser:
         description="Compare the activity (N_Alpha) and diversity (H_Alpha) of each GFAG between "
                     "two arrays against a bootstrap null, with FDR-controlled flags.")
     stat.add_argument("expression", type=Path,
-                      help="expression file: header, then 'probe gene signal1 signal2' lines")
+                      help="expression file: header, then 'probe gene signal1 signal2' lines, or "
+                           "any table with the columns named by --exp and --ctr")
     stat.add_argument("gfagfile", type=Path, nargs="?",
                       help="GFAG list: header, then 'group gene' lines (default: the bundled list "
                            "for --idmode)")
@@ -85,6 +87,7 @@ def add_stat_command(commands) -> argparse.ArgumentParser:
     stat.add_argument("--statfile", type=Path, default=Path("stat.csv"),
                       help="output report (default stat.csv)")
     stat.add_argument("--seed", type=_seed, help="bootstrap seed (default: random, written in the report)")
+    add_expression_options(stat, one_sample=False)
     # Q4: reproduce v1.0 output, defects included. For equivalence tests only.
     stat.add_argument("--compat-v1", action="store_true", help=argparse.SUPPRESS)
     stat.set_defaults(handler=_stat)
@@ -100,7 +103,7 @@ def _stat(args: argparse.Namespace) -> int:
     check_output(args.statfile, [args.expression, gfag_path], "--statfile")  # RULE-043/Q5
 
     try:
-        expr = read_expression(args.expression, nonnegative=not args.compat_v1)
+        expr, signals = load_expression(args, samples=2)
     except (OSError, InputFormatError) as exc:
         return input_error(PROG, args.expression, exc)
     try:
@@ -111,7 +114,8 @@ def _stat(args: argparse.Namespace) -> int:
     result = analyze(expr, gfags, nboot=args.nboot, fdrcut=args.fdrcut, seed=args.seed,
                      compat_v1=args.compat_v1)
     try:
-        write_stat_csv(result, args.statfile, labels=expr.labels, fdrcut=args.fdrcut)
+        write_stat_csv(result, args.statfile, labels=expr.labels, fdrcut=args.fdrcut,
+                       signals=signals)
     except OSError as exc:
         print(f"viacomplex: error: cannot write the report {args.statfile}: "
               f"{exc.strerror or exc}. Any previous report is unchanged.", file=sys.stderr)
