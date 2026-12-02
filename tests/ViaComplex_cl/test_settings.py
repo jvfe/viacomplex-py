@@ -6,6 +6,7 @@ import argparse
 
 import pytest
 
+import viacomplex
 from viacomplex.main import build_parser, main
 
 
@@ -99,7 +100,7 @@ def test_rule037_038_039_bounds_are_inclusive(argv):
 
 
 def test_rule033_info_commands_and_version(capsys):
-    assert main(["version"]) == 0 and capsys.readouterr().out.strip() == "viacomplex 2.0.0.dev0"
+    assert main(["version"]) == 0 and capsys.readouterr().out.strip() == f"viacomplex {viacomplex.__version__}"
     assert main(["--version"]) == 0
     assert main(["--help"]) == 0
     for cmd in ("about", "citations"):

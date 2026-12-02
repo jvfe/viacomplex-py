@@ -4,9 +4,4 @@ Copyright (C) 2009 UFRGS (ViaComplex V1.0: Mauro A. A. Castro, Jose Rybarczyk); 
 is distributed under the GNU General Public License, version 3 or (at your option) any later
 version. See COPYING.
 """
-from importlib.metadata import PackageNotFoundError, version
-
-try:
-    __version__ = version("viacomplex")
-except PackageNotFoundError:   # running from a source tree without installing
-    __version__ = "2.0.0.dev0"
+__version__ = "2.0.0"   # the one place the version is set (pyproject.toml reads it)

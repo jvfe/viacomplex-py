@@ -6,6 +6,8 @@ import sys
 import sysconfig
 from pathlib import Path
 
+import viacomplex
+
 from .conftest import LEGACY_CL_SOURCE, shipped
 from viacomplex.legacy_texts import ABOUT_V1, CITATIONS_V1
 from viacomplex.main import main
@@ -24,7 +26,7 @@ def test_stat_land_landtop_write_their_outputs(tmp_path, monkeypatch):
 
 def test_python_dash_m_and_the_installed_script(tmp_path):
     r = subprocess.run([sys.executable, "-I", "-m", "viacomplex", "version"], capture_output=True, text=True)
-    assert r.returncode == 0 and "2.0.0.dev0" in r.stdout, r.stderr
+    assert r.returncode == 0 and f"viacomplex {viacomplex.__version__}" in r.stdout, r.stderr
     script = Path(sysconfig.get_path("scripts")) / "viacomplex"
     r = subprocess.run([str(script), "--help"], capture_output=True, text=True)
     assert r.returncode == 0 and "landtop" in r.stdout
@@ -66,6 +68,7 @@ def test_one_distribution_with_gplv3_or_later_and_only_the_viacomplex_script():
     from importlib.metadata import distribution, distributions
     d = distribution("viacomplex")
     assert d.metadata["License-Expression"] == "GPL-3.0-or-later"
+    assert d.version == viacomplex.__version__   # metadata and code agree (one source)
     names = {x.metadata["Name"] for x in distributions()}
     assert not names & {"viacomplex-land", "viacomplex-landtop", "viacomplex-cli",
                         "viacomplex-landscape-grid", "viacomplex-landscape-plot"}

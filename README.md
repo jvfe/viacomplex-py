@@ -68,6 +68,7 @@ uv run pytest            # the whole suite, from this folder
 
 Without uv: `pip install . pytest pypdf && python -m pytest`. The suite is self-contained (it also
 runs from an unpacked sdist) and needs nothing beyond Python; see [`tests/README.md`](https://github.com/jvfe/viacomplex-py/blob/main/tests/README.md).
+Releases are published by pushing a version tag; see [`docs/releasing.md`](https://github.com/jvfe/viacomplex-py/blob/main/docs/releasing.md).
 
 The tests are in `tests/`, one folder per v1.0 module:
 

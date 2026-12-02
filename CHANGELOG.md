@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-02)
 
 ViaComplex 2: a Python rewrite of ViaComplex V1.0 (2009, Fortran with DISLIN). It reads v1.0's input
 files and writes its report layout; every intended change from v1.0 is listed in

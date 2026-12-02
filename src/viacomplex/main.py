@@ -27,8 +27,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-from importlib.metadata import PackageNotFoundError, version
 
+from viacomplex import __version__
 from viacomplex._cli import Parser, run
 from viacomplex.cli import add_stat_command
 from viacomplex.land_cli import add_land_command
@@ -36,10 +36,7 @@ from viacomplex.landtop_cli import add_landtop_command
 from viacomplex.legacy_texts import ABOUT_V1, CITATIONS_V1
 
 PROG = "viacomplex"
-try:   # one version string: the installed package metadata (review M3)
-    VERSION = version("viacomplex")
-except PackageNotFoundError:   # running from a source tree without installing
-    VERSION = "2.0.0.dev0"
+VERSION = __version__   # one version string (review M3)
 USAGE_HINT = "Run 'viacomplex <command> --help' for the options of a command, or 'viacomplex help'."
 HEADER = f"""ViaComplex {VERSION} (Python rewrite of ViaComplex V.1.0, 2009).
 Commands: stat (gene-set statistics), land (expression landscape), landtop (topological overlap).
