@@ -16,13 +16,13 @@ from pathlib import Path
 
 from viacomplex._cli import (EXIT_INPUT, Parser, StagedWrite, UsageError, add_expression_options,
                              check_output, commit_all, check_optional_output, input_error,
-                             load_expression, run)
+                             load_expression, match_versions, run)
 from viacomplex.io import InputFormatError
 from viacomplex.land import (BUILDS, IDMODES, ModelError, landscape_points, load_builtin_model,
                              is_record_log, write_points_csv, write_record_log)
 from viacomplex.grid import LandscapeError, rasterise
 from viacomplex.network import NetworkFormatError, read_network
-from viacomplex.render import Caption, add_figure_options, draw, figure_path, settings_from
+from viacomplex.render import Caption, add_figure_options, draw, figure_path, settings_from, style_from
 
 PROG = "viacomplex-land"
 
@@ -68,6 +68,7 @@ def _land(args: argparse.Namespace) -> int:
     PROG = getattr(args, "prog_name", globals()["PROG"])   # "viacomplex land" under the unified command
     inputs = [args.expression] + ([args.network] if args.network else [])
     landfile = figure_path(args)
+    style = style_from(args)   # usage errors before any work
     check_output(landfile, inputs, "--landfile")
     if args.points is not None:
         check_output(args.points, inputs, "--points")
@@ -90,6 +91,7 @@ def _land(args: argparse.Namespace) -> int:
             gene_ids = network.nodes   # RULE-055: labels are the IDs; idmode is ignored
     except (OSError, NetworkFormatError, ModelError) as exc:
         return input_error(PROG, args.network or "built-in model", exc)
+    expr, gene_ids = match_versions(args, expr, list(gene_ids))
 
     points = landscape_points(network, gene_ids, expr, samples=args.samples, build=args.build,
                               compat_v1=args.compat_v1)
@@ -118,7 +120,7 @@ def _land(args: argparse.Namespace) -> int:
         staged.append(StagedWrite(landfile, lambda p: draw(
             landscape, p, caption, clockw=args.clockw, plot_type=args.plot_type,
             names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower(),
-            palette=args.palette)))
+            palette=args.palette, style=style)))
         commit_all(staged)   # log, points, then the figure (the main output) last
     except MemoryError:
         for s in staged:

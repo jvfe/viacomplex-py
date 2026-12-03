@@ -6,13 +6,16 @@ RULE-051 (GFAG pairs), RULE-053 (the reader keeps duplicates; stats.analyze coun
 
 New in v2 (none of it changes a v1.0 file read with the defaults): signal columns chosen by header
 name with replicates averaged (`Columns`), log2 input (`log2=True`), and an optional minimum-signal
-filter and pseudocount (`adjust_signals`).
+filter and pseudocount (`adjust_signals`), gzip-compressed files (`read_text`), GMT gene-set files
+(`read_gmt`), and Ensembl version suffixes (`strip_ensembl_versions`).
 """
 
 from __future__ import annotations
 
+import gzip
 import math
 import re
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -83,9 +86,31 @@ def _fields(line: str) -> list[str]:
     return _SEPARATORS.split(line) if line else []
 
 
+GZIP_LIMIT = 2 * 1024 ** 3   # a compressed input may expand to at most 2 GiB
+
+
+def read_text(path: str | Path) -> str:
+    """An input file's text (Latin-1, as v1.0 read it). A gzip-compressed file (recognised by its
+    first bytes, whatever its name) is decompressed, up to GZIP_LIMIT so a small file cannot expand
+    to fill the memory."""
+    with open(path, "rb") as fh:
+        head = fh.read(2)
+        fh.seek(0)
+        if head != b"\x1f\x8b":
+            return fh.read().decode("latin-1")
+        try:
+            with gzip.GzipFile(fileobj=fh) as gz:
+                data = gz.read(GZIP_LIMIT + 1)
+        except (OSError, EOFError, zlib.error) as exc:
+            raise InputFormatError(f"cannot decompress this gzip file ({exc})") from None
+    if len(data) > GZIP_LIMIT:
+        raise InputFormatError(f"the gzip file expands to more than {GZIP_LIMIT // 1024 ** 3} GiB")
+    return data.decode("latin-1")
+
+
 def _data_lines(path: Path, what: str) -> tuple[list[str], list[str]]:
     """Return (header fields, data lines). Trailing blank lines are dropped."""
-    text = Path(path).read_text(encoding="latin-1")
+    text = read_text(path)
     lines = text.splitlines()
     while lines and not lines[-1].strip():
         lines.pop()
@@ -285,9 +310,58 @@ def adjust_signals(expr: Expression, *, min_signal: float | None = None,
     return adjusted, int(len(s) - len(kept))
 
 
+def is_gmt(path: str | Path) -> bool:
+    name = Path(path).name.lower()
+    return name.endswith(".gmt") or name.endswith(".gmt.gz")
+
+
+def read_gmt(path: str | Path) -> list[tuple[str, str]]:
+    """A GMT gene-set file (MSigDB, Enrichr; new in v2): no header, one set per line,
+    `name<TAB>description<TAB>gene<TAB>gene...`. Returns (set, gene) rows like read_gfags."""
+    rows: list[tuple[str, str]] = []
+    for n, line in enumerate(read_text(path).split("\n"), start=1):   # a stray \r is not a line break
+        if not line.strip():
+            continue
+        f = line.rstrip("\r").split("\t")
+        if len(f) < 2:
+            raise InputFormatError("expected a GMT line: set name, description and genes, separated "
+                                   "by tabs", n)
+        name = f[0].strip()
+        if not name:
+            raise InputFormatError("empty gene-set name", n)
+        check_name(name, n, "group name")
+        for gene in (g.strip() for g in f[2:]):
+            if gene:
+                check_name(gene, n, "gene ID")
+                rows.append((name, gene))
+    if not rows:
+        raise InputFormatError("the GMT file has no genes")
+    return rows
+
+
+_ENSEMBL_VERSIONED = re.compile(r"(ENS[A-Z]*[EGPRT]\d{11})\.\d+")
+
+
+def strip_ensembl_versions(ids: list[str]) -> tuple[list[str], int]:
+    """ENSG00000141510.17 -> ENSG00000141510 (any Ensembl species prefix; other IDs are kept as
+    they are). Returns the IDs and how many changed."""
+    out, changed = [], 0
+    for i in ids:
+        m = _ENSEMBL_VERSIONED.fullmatch(i)
+        if m:
+            out.append(m.group(1))
+            changed += 1
+        else:
+            out.append(i)
+    return out, changed
+
+
 def read_gfags(path: str | Path) -> list[tuple[str, str]]:
     """Read `header` then `group gene [ignored...]` lines (RULE-051). Blank lines are skipped,
-    duplicates kept here (RULE-053; analyze() counts them once in default mode)."""
+    duplicates kept here (RULE-053; analyze() counts them once in default mode). A `.gmt` file is
+    read as GMT (read_gmt)."""
+    if is_gmt(path):
+        return read_gmt(path)
     _, body = _data_lines(Path(path), "GFAG list")
     rows: list[tuple[str, str]] = []
     for n, line in enumerate(body, start=1):

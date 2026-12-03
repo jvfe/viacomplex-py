@@ -6,6 +6,13 @@ What ViaComplex reads and writes. The [tutorial](tutorial.md) shows these files 
 
 Fields are separated by blanks, tabs or commas. The first line is a header. CRLF line endings are accepted. Unlike v1.0, a `/` is an ordinary character and IDs are never cut to 40 characters.
 
+Every input may be gzip-compressed (`counts.tsv.gz`, `network.tsv.gz`…): it is recognised by its
+content, whatever its name, and may expand to at most 2 GiB.
+
+**Ensembl IDs** are matched without their version suffix: `ENSG00000141510.17` in one file matches
+`ENSG00000141510` in another (any Ensembl species prefix; other IDs, such as RefSeq's `NM_000546.6`,
+are matched as written). `stat` and `land` print a note when this happens; `--keep-versions` turns it off.
+
 ### Expression file (`stat`, `land`)
 
 ```
@@ -60,7 +67,20 @@ Apoptosis   AIFM1
 - Group names are case-insensitive. The first spelling is shown, and groups appear in order of first appearance.
 - A repeated (group, gene) row counts once, and a warning lists it (v1.0 counted it twice).
 - Blank lines are skipped.
-- Without a list, the bundled list for `--idmode` is used (seven namespaces).
+- Without a list, the bundled list for `--idmode` is used (seven namespaces). It is v1.0's list from 2009 (ten genome-maintenance gene sets); see [Bundled data](#bundled-data-from-2009).
+
+#### GMT files (new in v2)
+
+A file whose name ends in `.gmt` (or `.gmt.gz`) is read as GMT, the format of MSigDB and Enrichr:
+no header, one gene set per line, tab-separated: the set name, a description (ignored), then its genes.
+
+```
+HALLMARK_P53_PATHWAY	http://www.gsea-msigdb.org/...	CDKN1A	MDM2	TP53	...
+```
+
+`stat` runs one bootstrap per gene set, so time grows with the number of sets: about 4 minutes for
+5,000 sets at the default `--nboot 5000` on a laptop. Pick the collection you need rather than all
+of MSigDB.
 
 ### Networks (`land <expr> <network>`, `landtop <network>`)
 
@@ -119,6 +139,18 @@ XPC   0.512  0.304
 
 `netmod.ini` holds the 180-node genome-maintenance network. `codes.ini` maps each node, by its `ORD_NETWORK` label, to gene IDs in seven namespaces (symbol, Entrez, RefSeq, UniProt, Ensembl gene/peptide, UniGene). Both files ship with the package.
 
+### Bundled data from 2009
+
+The built-in network, its gene-ID table and the bundled gene-set lists are v1.0's files, unchanged,
+so v1.0's analyses can be reproduced exactly. They are a historical snapshot:
+
+- the network is the genome-maintenance model of Castro et al. (2007);
+- gene IDs are those of 2009: some symbols have since been renamed by HGNC, and **UniGene** (`--idmode unigene`) was retired by NCBI in 2019;
+- the gene sets are ten genome-maintenance pathways.
+
+For current analyses, give `stat` your own gene sets (a two-column list or a [GMT file](#gmt-files-new-in-v2),
+e.g. from MSigDB), and `land` your own network (an edge table laid out in any tool).
+
 ## Outputs
 
 - **`stat.csv`** (ISO-8859-1, `;`-separated):
@@ -126,6 +158,11 @@ XPC   0.512  0.304
   - undefined values print `NA`;
   - the title names v2 (`ViaComplex V.2.0: …`); `--compat-v1` keeps v1.0's title;
   - one extra line, `Bootstrap seed:;N`.
-- **The figure** (`--landfile`): an A4 page with the landscape and v1.0's caption. By default, two-sample maps use v1.0's 20-band blue-to-red palette and the other maps DISLIN's RAIN table; `--palette` picks any matplotlib colormap instead (the caption then names it).
+- **The figure** (`--landfile`). The format follows the name: `.pdf`, `.eps`, `.ps` (as in v1.0), `.svg`, `.png`, `.tif` or `.tiff`; any other name gets `.pdf` added. Two layouts:
+  - `--layout page` (default): an A4 page with the landscape and v1.0's caption.
+  - `--layout figure` (new in v2): the map (or surface) and its colour bar only, `--width` mm wide (default 89, one journal column; about 183 for two) and 0.8 times as high, text at `--font-size` points (default 8). The map has no x/y ticks, since network coordinates are a layout, not a measurement. The colour bar is titled with what is mapped (or `--zname`). The caption is not drawn: it is stored in the file's metadata (PDF subject, SVG and PNG description) with the settings that made the figure.
+
+  PNG and TIFF are written at `--dpi` (default 300; TIFF with LZW compression). PDF, EPS and PS embed TrueType fonts, and SVG keeps text as editable text. By default, two-sample maps use v1.0's 20-band blue-to-red palette and the other maps DISLIN's RAIN table; `--palette` picks any matplotlib colormap instead (the caption then names it).
+- **Coordinates** are scaled by the larger of the x and y ranges and centred, so every network fills the frame. `--scale v1` divides by the largest coordinate value instead, as v1.0 did, so a network keeps its size relative to the origin of its layout (the caption then says `scale "v1"`).
 - **`file_rec.log`** (land): the nodes with no data. It is written only when there are some. After a clean run, a record log left by an earlier ViaComplex run is removed (with a note); any other file at that path is left alone.
 - **`--points` CSV** (land: `x,y,exp,ctr,kind`; landtop: `x,y,to,i,j`, where i and j are 0-based node indices).

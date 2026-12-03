@@ -21,7 +21,7 @@ from viacomplex._cli import (EXIT_INPUT, Parser, StagedWrite, UsageError, check_
 from viacomplex.land import ModelError, load_builtin_network
 from viacomplex.network import NetworkFormatError, read_network
 from viacomplex.grid import LandscapeError, rasterise, rasterise_blocks
-from viacomplex.render import Caption, add_figure_options, draw, figure_path, settings_from
+from viacomplex.render import Caption, add_figure_options, draw, figure_path, settings_from, style_from
 from viacomplex.topology import OverlapPoints, iter_overlap_points, max_overlap_pairs, overlap_points
 
 PROG = "viacomplex-landtop"
@@ -92,6 +92,7 @@ def _landtop(args: argparse.Namespace) -> int:
     source = None if builtin else Path(args.network)
     inputs = [] if builtin else [source]
     landfile = figure_path(args)
+    style = style_from(args)   # usage errors before any work
     check_output(landfile, inputs, "--landfile")
     if args.points is not None:
         check_output(args.points, inputs, "--points")
@@ -137,7 +138,7 @@ def _landtop(args: argparse.Namespace) -> int:
         staged.append(StagedWrite(landfile, lambda p: draw(
             landscape, p, caption, clockw=args.clockw, plot_type=args.plot_type,
             names=(args.xname, args.yname, args.zname), fmt=landfile.suffix.lstrip(".").lower(),
-            palette=args.palette)))
+            palette=args.palette, style=style)))
         commit_all(staged)
     except MemoryError:
         for s in staged:

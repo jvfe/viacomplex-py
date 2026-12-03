@@ -93,10 +93,11 @@ The gene ID is the first column unless you name another with `--gene-col`. Table
   - `--min-signal S` leaves out genes whose signals are all below S, on the scale of your data. They no longer count in their gene sets or appear on the network: on 20,000 simulated genes, `--min-signal 10` dropped 121 of the 394 genes in `gfags.dat`.
 
   Either one is recorded in `stat.csv` and in the figure caption.
-- **Gene IDs** must match the gene-set list or network exactly. Strip Ensembl version suffixes
-  (`ENSG00000141510.17` → `ENSG00000141510`) first. The bundled gene sets and network date from
-  2009; for current gene sets, give `stat` your own two-column list as its second argument (e.g. MSigDB
-  sets, one `set gene` row per member).
+- **Gene IDs** must match the gene-set list or network. Ensembl version suffixes are ignored when
+  matching (`ENSG00000141510.17` matches `ENSG00000141510`); other IDs must match exactly.
+- **Gene sets:** the bundled sets and network are v1.0's, from 2009. For current gene sets, give
+  `stat` a GMT file, e.g. an MSigDB collection: `viacomplex stat counts.tsv hallmark.gmt --exp ... --ctr ...`.
+- **Compressed files** are fine: `counts.tsv.gz` is read directly.
 
 If you forget to name the columns, the file is read in v1.0's layout and ViaComplex warns that the
 extra columns were ignored.
@@ -285,8 +286,11 @@ viacomplex land expression_a_b.dat --samp 2 --resolution 75 --contrast 30 --zoom
 ```
 
 Other figure options: `--clockw 90|180|270` rotates the map, `--xname/--yname/--zname` set the axis
-titles, and the file type follows the name (`.pdf`, `.eps` or `.ps`). The settings used are written
-into the figure's caption, so a figure always records how it was made.
+titles, and the file type follows the name (`.pdf`, `.eps`, `.ps`, `.svg`, `.png`, `.tif`). The
+settings used are written into the figure's caption, so a figure always records how it was made.
+
+Coordinates are scaled so that every network fills the frame. To keep a network's size relative
+to the origin of its layout, as v1.0 did, add `--scale v1`.
 
 ### Colours
 
@@ -313,6 +317,24 @@ viacomplex landtop stab_network.dat --palette cividis --landfile overlap_cividis
   0 at the network's edge (how sharply is set by `--contrast`), which a diverging palette shows as a
   thin rim of its low colour.
 - Add `_r` to any name to reverse it (`viridis_r`).
+
+### Figures for publication
+
+The default page reproduces v1.0's output: an A4 sheet with the caption under the map. For a paper,
+`--layout figure` draws only the map and its colour bar, at a journal column width:
+
+```bash
+viacomplex land expression_a_b.dat --samp 2 --layout figure --landfile fig_two_sample.pdf
+viacomplex land expression_a.dat --layout figure --palette viridis --zname "Expression" --landfile fig_one_sample.svg
+viacomplex land expression_a_b.dat --samp 2 --layout figure --width 183 --plot-type 3d_surface --dpi 600 --landfile fig_surface.tiff
+```
+
+![Two figures in the figure layout: a two-sample map and a one-sample map with viridis](images/figure_layout.png)
+
+- **Size:** `--width` in mm (default 89, one column; about 183 for two columns); the height is 0.8 times the width. Text is set at `--font-size` points (default 8), so it keeps that size when the figure is placed at 100%.
+- **Format:** vector PDF or SVG is the best choice for most journals: fonts are embedded as TrueType, and SVG text stays editable in Illustrator or Inkscape. For raster files, PNG and TIFF (LZW-compressed) are written at `--dpi`, 300 by default.
+- **Labels:** the map has no x/y ticks, since network coordinates are a layout, not a measurement. The colour bar is titled with what is mapped; `--zname` replaces the title.
+- **Caption:** not drawn, but stored in the file's metadata (with the settings), so the figure still records how it was made. Write your own legend in the paper.
 
 To make your own plots, `--points` also writes the landscape points as CSV (`x,y,exp,ctr,kind`, where
 `kind` is `node` or `link`):

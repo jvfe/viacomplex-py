@@ -120,7 +120,7 @@ def test_rule030_rule040_unknown_rotation_raises(m, bad):
     ("fig.ps", "fig.ps", "ps", ("fig.ps.ps", "ps")),                  # fixed: no growth
     ("fig.Ps", "fig.Ps", "ps", ("fig.Ps.pdf", "pdf")),
     ("a.ps", "a.ps", "ps", ("a.ps.pdf", "pdf")),                      # fixed: length-4 rule gone
-    ("plot.png", "plot.png.pdf", "pdf", ("plot.png.pdf", "pdf")),
+    ("plot.jpg", "plot.jpg.pdf", "pdf", ("plot.jpg.pdf", "pdf")),
     ("archive.tar.gz", "archive.tar.gz.pdf", "pdf", ("archive.tar.gz.pdf", "pdf")),
     ("x.pdfx", "x.pdfx.pdf", "pdf", ("x.pdfx.pdf", "pdf")),
 ])
@@ -134,7 +134,7 @@ def test_rule065_directories_are_kept(tmp_path):
     assert output_path(tmp_path / "fig.EPS") == (tmp_path / "fig.EPS", "eps")
 
 
-@pytest.mark.parametrize("given", ["plot.pdf", "results", "fig.ps", "fig.PDF", "a.ps", "x.png", "fig.eps"])
+@pytest.mark.parametrize("given", ["plot.pdf", "results", "fig.ps", "fig.PDF", "a.ps", "x.jpg", "fig.eps"])
 def test_rule065_nothing_grows(given):
     first, fmt = output_path(given)
     assert output_path(first) == (first, fmt)

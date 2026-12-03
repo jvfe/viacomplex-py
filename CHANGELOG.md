@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Figure formats `.svg`, `.png`, `.tif` and `.tiff` (with `--dpi`, default 300), besides `.pdf`,
+  `.eps` and `.ps`. A `.png` name used to get `.pdf` added.
+- `--layout figure` for publication: the map and colour bar only, `--width` mm wide (default 89,
+  one journal column), text at `--font-size` points; the caption is stored in the file's metadata.
+- `--scale v1`: v1.0's coordinate scaling, so a network keeps its size relative to its layout's origin.
+- GMT gene-set files (`.gmt`, MSigDB / Enrichr) for `stat`.
+- Gzip-compressed inputs, recognised by content.
+- Ensembl IDs are matched without their version suffix; `--keep-versions` matches them as written.
+
+### Changed
+- The tutorial and file formats document the bundled network, gene-ID table and gene sets as v1.0's
+  2009 data (UniGene was retired in 2019).
+
 ## 2.0.0 (2026-12-02)
 
 ViaComplex 2: a Python rewrite of ViaComplex V1.0 (2009, Fortran with DISLIN). It reads v1.0's input

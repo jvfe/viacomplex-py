@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from viacomplex._cli import (EXIT_INPUT, Parser, add_expression_options, check_output, input_error,
-                             load_expression, run)
+                             load_expression, match_versions, run)
 from viacomplex.io import IDMODES, InputFormatError, gfag_file_for, read_gfags
 from viacomplex.report import write_stat_csv
 from viacomplex.stats import analyze
@@ -76,8 +76,8 @@ def add_stat_command(commands) -> argparse.ArgumentParser:
                       help="expression file: header, then 'probe gene signal1 signal2' lines, or "
                            "any table with the columns named by --exp and --ctr")
     stat.add_argument("gfagfile", type=Path, nargs="?",
-                      help="GFAG list: header, then 'group gene' lines (default: the bundled list "
-                           "for --idmode)")
+                      help="gene-set list: header, then 'group gene' lines, or a .gmt file (MSigDB, "
+                           "Enrichr) (default: the bundled 2009 list for --idmode)")
     stat.add_argument("--nboot", type=_nboot, default=NBOOT_DEFAULT,
                       help=f"bootstrap replicates, {NBOOT_MIN}-{NBOOT_MAX} (default {NBOOT_DEFAULT})")
     stat.add_argument("--fdrcut", type=_fdrcut, default=FDRCUT_DEFAULT,
@@ -110,6 +110,8 @@ def _stat(args: argparse.Namespace) -> int:
         gfags = read_gfags(gfag_path)
     except (OSError, InputFormatError) as exc:
         return input_error(PROG, gfag_path, exc)
+    expr, genes = match_versions(args, expr, [gene for _, gene in gfags])
+    gfags = [(group, gene) for (group, _), gene in zip(gfags, genes)]
 
     result = analyze(expr, gfags, nboot=args.nboot, fdrcut=args.fdrcut, seed=args.seed,
                      compat_v1=args.compat_v1)

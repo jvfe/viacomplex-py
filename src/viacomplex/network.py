@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from viacomplex.io import _CONTROL, parse_real
+from viacomplex.io import _CONTROL, InputFormatError, parse_real, read_text
 from viacomplex.io import short as _short
 
 # Pajek names may be double-quoted and contain spaces; other fields split on blanks/commas.
@@ -55,8 +55,11 @@ def _tokens(line: str, n: int) -> list[str]:
 
 
 def _lines(path: Path) -> list[tuple[int, list[str]]]:
-    """(file line number, tokens) of every non-blank line."""
-    text = Path(path).read_text(encoding="latin-1")
+    """(file line number, tokens) of every non-blank line. Gzip-compressed files are read too."""
+    try:
+        text = read_text(path)
+    except InputFormatError as exc:
+        raise NetworkFormatError(str(exc)) from None
     for bom in (_BOM, _BOM.encode("utf-8").decode("latin-1")):   # a byte-order mark, read either way
         text = text.removeprefix(bom)
     out = []

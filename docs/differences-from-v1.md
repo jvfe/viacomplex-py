@@ -81,6 +81,15 @@ These are decided in the modernization brief (§7) and `analysis/viacomplex/DECI
 - **`--log2`** converts log2 values to amounts. Without it, data that look log-scaled get a warning.
 - **`--min-signal` and `--pseudocount`** (off by default) handle low counts; whatever was used is recorded in `stat.csv` and the caption. See [File formats](file-formats.md).
 
+**Figures and inputs (new):**
+- **Figure formats:** `.svg`, `.png`, `.tif` and `.tiff` besides v1.0's `.pdf`, `.eps` and `.ps` (v1.0 added `.pdf` to such names). PNG and TIFF use `--dpi` (default 300).
+- **`--layout figure`:** the map and colour bar only, `--width` mm wide with text at `--font-size`, for publication; the caption goes into the file's metadata. The default page layout is v1.0's.
+- **`--scale v1`:** v1.0's coordinate scaling (divide by the largest coordinate value) instead of the range scaling described above.
+- **GMT gene sets:** `stat` reads `.gmt` files (MSigDB, Enrichr).
+- **Compressed inputs:** any input may be gzip-compressed.
+- **Ensembl IDs** are matched without their version suffix (`--keep-versions` matches them as written).
+- **Bundled data** is v1.0's, unchanged, and documented as a 2009 snapshot (UniGene was retired in 2019).
+
 **Everywhere:**
 - **No silent overwrites:** an output may not overwrite an input file or an `.ini` file, and an output path that is a symbolic link is refused (so a link planted in a received folder cannot redirect a write). Outputs are written atomically, so a failed run leaves earlier results intact.
 - **Better input errors:** errors give the file and line number. An empty file is a clean error (v1.0 crashed).

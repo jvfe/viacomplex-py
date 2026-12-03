@@ -16,7 +16,8 @@ import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from viacomplex.io import Columns, adjust_signals, looks_log_scaled, read_expression
+from viacomplex.io import (Columns, Expression, adjust_signals, looks_log_scaled, read_expression,
+                           strip_ensembl_versions)
 
 EXIT_OK, EXIT_INPUT, EXIT_USAGE = 0, 1, 2
 
@@ -274,6 +275,9 @@ def add_expression_options(parser: argparse.ArgumentParser, *, one_sample: bool)
                    help="leave out rows whose signals are all below S (off by default)")
     g.add_argument("--pseudocount", type=_non_negative, metavar="C", default=0.0,
                    help="add C to every signal (default 0)")
+    g.add_argument("--keep-versions", action="store_true",
+                   help="match Ensembl IDs with their version suffix (by default ENSG00000141510.17 "
+                        "is matched as ENSG00000141510)")
 
 
 def load_expression(args: argparse.Namespace, samples: int):
@@ -281,10 +285,10 @@ def load_expression(args: argparse.Namespace, samples: int):
     Returns (Expression, note): the note describes the preparation for the report or caption ('' when
     there is none). Warnings go to stderr. Raises OSError / InputFormatError from the reader."""
     named = args.exp is not None or args.ctr is not None or args.gene_col is not None
-    prepared = args.log2 or args.min_signal is not None or args.pseudocount > 0
+    prepared = args.log2 or args.min_signal is not None or args.pseudocount > 0 or args.keep_versions
     if args.compat_v1 and (named or prepared):
         raise UsageError("--compat-v1 reads v1.0's layout and values only; drop --exp, --ctr, "
-                         "--gene-col, --log2, --min-signal and --pseudocount")
+                         "--gene-col, --log2, --min-signal, --pseudocount and --keep-versions")
     columns = None
     if named:
         if args.exp is None:
@@ -320,3 +324,19 @@ def load_expression(args: argparse.Namespace, samples: int):
     if args.pseudocount > 0:
         parts.append(f"pseudocount {args.pseudocount:g}")
     return expr, ", ".join(parts)
+
+
+def match_versions(args: argparse.Namespace, expr: Expression, ids: list[str]) -> tuple[Expression, list[str]]:
+    """Drop Ensembl version suffixes from the expression's gene IDs and from `ids` (the gene-set or
+    network IDs), so versioned and unversioned IDs match; a note says how many changed. Off with
+    --keep-versions, and in compat mode (v1.0 matched IDs as written)."""
+    if args.compat_v1 or args.keep_versions:
+        return expr, ids
+    genes, n_expr = strip_ensembl_versions(expr.gene_ids)
+    ids, n_other = strip_ensembl_versions(list(ids))
+    if n_expr or n_other:
+        expr = Expression(expr.labels, expr.probe_ids, genes, expr.signals, expr.extra_columns)
+        print(f"note: Ensembl IDs are matched without their version suffix ({n_expr} in the expression "
+              f"file, {n_other} in the other input); use --keep-versions to match them as written.",
+              file=sys.stderr)
+    return expr, ids

@@ -81,7 +81,7 @@ def test_rule065_land_draws_plot_pdf_by_default(work, capsys):
 
 @pytest.mark.parametrize("landfile, written, fmt", [
     ("out", "out.pdf", "pdf"), ("fig.PDF", "fig.PDF", "pdf"), ("fig.eps", "fig.eps", "eps"),
-    ("fig.ps", "fig.ps", "ps"), ("FIG.EPS", "FIG.EPS", "eps"), ("fig.png", "fig.png.pdf", "pdf"),
+    ("fig.ps", "fig.ps", "ps"), ("FIG.EPS", "FIG.EPS", "eps"), ("fig.jpg", "fig.jpg.pdf", "pdf"),
 ])
 def test_rule065_landfile_naming(work, landfile, written, fmt):
     assert call(["land", "expr.dat", "net.dat", "--landfile", landfile]) == 0

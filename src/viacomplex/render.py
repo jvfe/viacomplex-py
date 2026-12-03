@@ -1,9 +1,13 @@
-"""Draw a Landscape to PDF, EPS or PS with matplotlib (replaces landplot.f90 and DISLIN; Phase 3).
+"""Draw a Landscape with matplotlib (replaces landplot.f90 and DISLIN; Phase 3).
+
+Two layouts: "page" (default) is v1.0's A4 page with the caption, in PDF, EPS or PS like v1.0 (and
+SVG, PNG, TIFF); "figure" (new in v2) is the map and its colour bar only, at a journal column width,
+for publication.
 
 Rules: RULE-030 (rotation), RULE-031 (3D axis 1/n..1), RULE-032 (two-sample 20-band palette, its
 off-by-one fixed), RULE-042/064 (flat map or 3D surface), RULE-063 (the TO caption only on landtop
-output: no session state), RULE-065 (file name: .pdf/.eps/.ps kept, anything else gets .pdf, nothing
-grows or leaks into later runs), RULE-070 (caption templates), RULE-071 (caption wrapped at 70
+output: no session state), RULE-065 (file name: a known extension is kept, anything else gets .pdf,
+nothing grows or leaks into later runs; v2 adds .svg, .png, .tif and .tiff to v1.0's .pdf/.eps/.ps), RULE-070 (caption templates), RULE-071 (caption wrapped at 70
 characters, never cut short).
 
 Pixel identity with DISLIN is impossible (brief Q6); the numeric grid is proven separately, and a
@@ -23,7 +27,7 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.figure import Figure
 
-from viacomplex.grid import Landscape, Settings
+from viacomplex.grid import SCALES, Landscape, Settings
 
 # A standalone Figure needs no pyplot and no backend switch: importing this module changes no
 # process-wide matplotlib state, and nothing is registered globally, so no figure can leak.
@@ -45,7 +49,22 @@ _DISLIN_VIEW = _dislin_view()
 
 ROTATIONS = ("null", "90", "180", "270")
 PLOT_TYPES = ("3d_graph", "3d_surface")   # RULE-042: "3d_graph" is the flat map, despite its name
-FORMATS = ("pdf", "eps", "ps")
+FORMATS = ("pdf", "eps", "ps", "svg", "png", "tif", "tiff")
+RASTER_FORMATS = ("png", "tif", "tiff")
+LAYOUTS = ("page", "figure")
+DPI_DEFAULT = 300          # raster output, and the map image inside a vector "figure"
+WIDTH_DEFAULT = 89.0       # mm: one journal column (two columns: about 183 mm)
+FONT_SIZE_DEFAULT = 8.0    # points, "figure" layout
+
+
+@dataclass(frozen=True)
+class Style:
+    """How the figure is laid out and saved (new in v2). The defaults draw v1.0's page."""
+
+    layout: str = "page"
+    width_mm: float = WIDTH_DEFAULT       # "figure" only
+    font_size: float = FONT_SIZE_DEFAULT  # "figure" only
+    dpi: int | None = None                # None: DPI_DEFAULT for raster or "figure", else matplotlib's
 
 # RULE-032: 20 bands over the 256 colour indices, dark blue → cyan → green → yellow → dark red.
 # (upper index of each band, RGB). v1.0 called setind(i-1) before computing the colour, so indices
@@ -162,6 +181,8 @@ def caption_text(c: Caption) -> str:
         gen += f'palette "{c.palette}", '
     if c.signals:
         gen += f'signals "{c.signals}", '
+    if s.scale != "range":
+        gen += f'scale "{s.scale}", '
     if c.overlap:
         return ("Figure 1. Landscape analysis of gene/protein interaction networks. " + net +
                 "Color gradient (Z-axis) represents Topological Overlap (TO) values distributed onto "
@@ -215,7 +236,7 @@ def crvmat_samples(m: np.ndarray) -> np.ndarray:
 
 
 def output_path(landfile: str | Path) -> tuple[Path, str]:
-    """RULE-065 fixed: .pdf/.eps/.ps (any case) keep their name; anything else gets .pdf added."""
+    """RULE-065 fixed: a name ending in one of FORMATS (any case) is kept; anything else gets .pdf added."""
     p = Path(landfile)
     ext = p.suffix.lower().lstrip(".")
     if ext in FORMATS:
@@ -225,8 +246,8 @@ def output_path(landfile: str | Path) -> tuple[Path, str]:
 
 def draw(landscape: Landscape, landfile: str | Path, caption: Caption, *, clockw: str = "null",
          plot_type: str = "3d_graph", names: tuple[str, str, str] = ("X-axis", "Y-axis", "Z-axis"),
-         fmt: str | None = None, palette: str = PALETTE_V1) -> Path:
-    """Draw and save; returns the path written. `palette`: see palette_cmap. Without `fmt` the name follows RULE-065
+         fmt: str | None = None, palette: str = PALETTE_V1, style: Style = Style()) -> Path:
+    """Draw and save; returns the path written. `palette`: see palette_cmap; `style`: layout, size, dpi. Without `fmt` the name follows RULE-065
     (output_path); with `fmt` the file is written exactly at `landfile` in that format (used to
     stage the figure in a temporary file before it replaces the target).
 
@@ -239,11 +260,14 @@ def draw(landscape: Landscape, landfile: str | Path, caption: Caption, *, clockw
             matplotlib.rcdefaults()
         matplotlib.rcParams.update(_RC)
         return _draw(landscape, landfile, caption, clockw=clockw, plot_type=plot_type, names=names, fmt=fmt,
-                     palette=palette)
+                     palette=palette, style=style)
 
 
 def _draw(landscape: Landscape, landfile: str | Path, caption: Caption, *, clockw: str,
-          plot_type: str, names: tuple[str, str, str], fmt: str | None, palette: str) -> Path:
+          plot_type: str, names: tuple[str, str, str], fmt: str | None, palette: str,
+          style: Style = Style()) -> Path:
+    if style.layout not in LAYOUTS:
+        raise ValueError(f"layout must be one of {', '.join(LAYOUTS)}")
     if plot_type not in PLOT_TYPES:
         raise ValueError(f"plot type must be one of {', '.join(PLOT_TYPES)}")
     if fmt is None:
@@ -252,6 +276,9 @@ def _draw(landscape: Landscape, landfile: str | Path, caption: Caption, *, clock
         if fmt not in FORMATS:
             raise ValueError(f"format must be one of {', '.join(FORMATS)}")
         path = Path(landfile)
+    if style.layout == "figure":
+        return _draw_figure(landscape, path, fmt, caption, clockw=clockw, plot_type=plot_type,
+                            names=names, palette=palette, style=style)
     grid = rotate(np.asarray(landscape.plotted), clockw)
     n = grid.shape[0]
     cmap = palette_cmap(palette, landscape.two_sample)
@@ -310,7 +337,101 @@ def _draw(landscape: Landscape, landfile: str | Path, caption: Caption, *, clock
     with matplotlib.rc_context(_RC), warnings.catch_warnings():
         # PS/EPS cannot store transparency; the surface is opaque anyway (review L4)
         warnings.filterwarnings("ignore", message="The PostScript backend does not support transparency")
-        fig.savefig(path, format=fmt, **({"papertype": "a4"} if fmt == "ps" else {}))
+        dpi = style.dpi or (DPI_DEFAULT if fmt in RASTER_FORMATS else "figure")
+        fig.savefig(path, format=fmt, dpi=dpi, **({"papertype": "a4"} if fmt == "ps" else {}),
+                    **_tiff_options(fmt))
+    return path
+
+
+def _tiff_options(fmt: str) -> dict:
+    return {"pil_kwargs": {"compression": "tiff_lzw"}} if fmt in ("tif", "tiff") else {}
+
+
+def _metadata(fmt: str, caption: str) -> dict:
+    """The caption travels in the file's metadata ("figure" layout, which draws no caption)."""
+    from viacomplex import __version__
+    creator = f"ViaComplex {__version__}"
+    if fmt == "pdf":
+        return {"metadata": {"Creator": creator, "Subject": caption}}
+    if fmt == "svg":
+        return {"metadata": {"Creator": creator, "Description": caption}}
+    if fmt == "png":
+        return {"metadata": {"Software": creator, "Description": caption}}
+    if fmt in ("eps", "ps"):
+        return {"metadata": {"Creator": creator}}
+    return {}   # TIFF: matplotlib writes no text metadata
+
+
+def _colour_label(landscape: Landscape, zname: str) -> str:
+    """The colour bar's title in the "figure" layout: --zname if it was changed, else what is mapped."""
+    if zname != "Z-axis":
+        return zname
+    if landscape.overlap:
+        return "Topological overlap"
+    return "z = exp / (exp + ctr)" if landscape.two_sample else "Expression (normalised)"
+
+
+def _draw_figure(landscape: Landscape, path: Path, fmt: str, caption: Caption, *, clockw: str,
+                 plot_type: str, names: tuple[str, str, str], palette: str, style: Style) -> Path:
+    """The "figure" layout: the map (or surface) and its colour bar only, `style.width_mm` wide, text
+    at `style.font_size`. Network coordinates are a layout, not a measurement, so the map has no x/y
+    ticks. The caption is stored in the file's metadata instead of being drawn."""
+    grid = rotate(np.asarray(landscape.plotted), clockw)
+    n = grid.shape[0]
+    cmap = palette_cmap(palette, landscape.two_sample)
+    matplotlib.rcParams.update({"font.size": style.font_size, "axes.linewidth": 0.6, "svg.fonttype": "none",
+                                "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+                                "xtick.major.size": 2.5, "ytick.major.size": 2.5})
+    w = style.width_mm / 25.4
+    h = 0.8 * w
+    fig = Figure(figsize=(w, h))
+    label = _colour_label(landscape, names[2])
+    ticks = np.arange(0, 1.01, 0.2)
+    if plot_type == "3d_graph":
+        m = 0.02 * w                     # margin, inches
+        side = h - 2 * m                 # the square map
+        ax = fig.add_axes([m / w, m / h, side / w, side / h])
+        samples = crvmat_samples(grid)
+        if palette != PALETTE_V1:
+            samples = np.ma.masked_equal(samples, 0.0)
+            cmap = cmap.with_extremes(bad=NO_DATA_COLOUR)
+        im = ax.imshow(samples.T, origin="lower", cmap=cmap, vmin=0.0, vmax=1.0,
+                       extent=(-0.05, 1.05, -0.05, 1.05), interpolation="nearest")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        cax = fig.add_axes([(m + side + 0.03 * w) / w, (m + 0.14 * side) / h, 0.035, 0.72 * side / h])
+        cb = fig.colorbar(im, cax=cax, ticks=ticks)
+        cb.set_label(label)
+        if landscape.two_sample:
+            cax.text(0.0, 1.06, "increase", transform=cax.transAxes, ha="left", va="bottom")
+            cax.text(0.0, -0.06, "decrease", transform=cax.transAxes, ha="left", va="top")
+    else:
+        ax = fig.add_axes([-0.08, 0.2, 1.16, 0.86], projection="3d")
+        axis = np.arange(1, n + 1) / n
+        gx, gy = np.meshgrid(axis, axis, indexing="ij")
+        surf = ax.plot_surface(gx, gy, grid, cmap=cmap, vmin=0.0, vmax=1.0, linewidth=0,
+                               rcount=n, ccount=n, antialiased=False, shade=True, edgecolor="none")
+        ax.set_box_aspect((1.0, 1.0, 0.8))
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.set_zlim(-1, 3)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_zticks([])
+        elev, azim = _DISLIN_VIEW
+        ax.view_init(elev=elev, azim=azim)
+        cax = fig.add_axes([0.25, 0.17, 0.5, 0.03])
+        cb = fig.colorbar(surf, cax=cax, orientation="horizontal", ticks=ticks)
+        cb.set_label(label)
+        if landscape.two_sample:
+            cax.text(-0.03, 0.5, "decrease", transform=cax.transAxes, ha="right", va="center")
+            cax.text(1.03, 0.5, "increase", transform=cax.transAxes, ha="left", va="center")
+    cb.outline.set_linewidth(0.6)
+    text = caption_text(_with(caption, landscape, plot_type, palette))
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="The PostScript backend does not support transparency")
+        fig.savefig(path, format=fmt, dpi=style.dpi or DPI_DEFAULT, **_metadata(fmt, text),
+                    **_tiff_options(fmt))
     return path
 
 
@@ -343,15 +464,61 @@ def _palette(text: str) -> str:
     return text
 
 
+def _number(text: str, lo: float, hi: float, what: str) -> float:
+    import argparse
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"must be a number, got {text!r}") from None
+    if not lo <= value <= hi:   # NaN fails this too
+        raise argparse.ArgumentTypeError(f"{what} must be from {lo:g} to {hi:g}, got {text!r}")
+    return value
+
+
+def _width(text: str) -> float:
+    return _number(text, 20, 500, "the width (mm)")
+
+
+def _font_size(text: str) -> float:
+    return _number(text, 4, 30, "the font size (points)")
+
+
+def _dpi(text: str) -> int:
+    import argparse
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"must be a whole number, got {text!r}") from None
+    if not 50 <= value <= 2400:
+        raise argparse.ArgumentTypeError(f"must be from 50 to 2400, got {value}")
+    return value
+
+
 def add_figure_options(parser) -> None:
     """The landscape figure options shared by `land` and `landtop` (v1.0's `set` settings)."""
     g = parser.add_argument_group("landscape figure")
     g.add_argument("--landfile", default="plot.pdf",
-                   help="figure file: .pdf, .eps or .ps; any other name gets .pdf added (default plot.pdf)")
+                   help="figure file: .pdf, .eps, .ps, .svg, .png, .tif or .tiff; any other name gets "
+                        ".pdf added (default plot.pdf)")
+    g.add_argument("--layout", choices=LAYOUTS, default="page",
+                   help="page: v1.0's A4 page with the caption (default); figure: the map and colour "
+                        "bar only, --width wide, for publication")
+    g.add_argument("--width", type=_width, metavar="MM",
+                   help=f"figure width in mm, with --layout figure (default {WIDTH_DEFAULT:g}: one "
+                        f"journal column; about 183 for two)")
+    g.add_argument("--font-size", type=_font_size, metavar="PT",
+                   help=f"text size in points, with --layout figure (default {FONT_SIZE_DEFAULT:g})")
+    g.add_argument("--dpi", type=_dpi, metavar="N",
+                   help=f"resolution of PNG and TIFF files, and of the map image in a vector figure "
+                        f"(default {DPI_DEFAULT})")
     defaults = Settings()
     for name in ("contrast", "resolution", "zoom", "smoothness"):
         g.add_argument(f"--{name}", type=_setting, default=getattr(defaults, name),
                        help=f"0-100 (default {getattr(defaults, name):g})")
+    g.add_argument("--scale", choices=SCALES, default="range",
+                   help="coordinate scaling: range (default) fits every network to the frame; v1 "
+                        "divides by the largest coordinate like v1.0, so a network keeps its size "
+                        "relative to the origin of its layout")
     g.add_argument("--plot-type", "--type3d", dest="plot_type", choices=PLOT_TYPES, default="3d_graph",   # v1.0 `set type3d`
                    help="3d_graph: flat colour map; 3d_surface: shaded 3D surface (default 3d_graph)")
     g.add_argument("--clockw", choices=ROTATIONS, default="null", help="rotate the map (default null)")
@@ -365,7 +532,18 @@ def add_figure_options(parser) -> None:
 
 def settings_from(args) -> Settings:
     return Settings(contrast=args.contrast, resolution=args.resolution, zoom=args.zoom,
-                    smoothness=args.smoothness)
+                    smoothness=args.smoothness, scale=args.scale)
+
+
+def style_from(args) -> Style:
+    """The figure's Style from the command line; --width and --font-size need --layout figure."""
+    if args.layout != "figure" and (args.width is not None or args.font_size is not None):
+        from viacomplex._cli import UsageError
+        raise UsageError("--width and --font-size apply to --layout figure (the page layout is v1.0's A4 page)")
+    return Style(layout=args.layout,
+                 width_mm=WIDTH_DEFAULT if args.width is None else args.width,
+                 font_size=FONT_SIZE_DEFAULT if args.font_size is None else args.font_size,
+                 dpi=args.dpi)
 
 
 def figure_path(args) -> Path:

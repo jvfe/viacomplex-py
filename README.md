@@ -36,6 +36,7 @@ viacomplex land expression_a_b.dat --samp 2                # landscape of the bu
 viacomplex stat counts.tsv gfags.dat --exp trt_1,trt_2 --ctr ctrl_1,ctrl_2  # RNA-seq matrix, replicates averaged
 viacomplex land expression_a_b.dat my_network.tsv --samp 2 # ... of your own network
 viacomplex landtop my_network.tsv                          # topological overlap -> plot.pdf
+viacomplex land expression_a_b.dat --samp 2 --layout figure --landfile fig.svg  # publication figure
 viacomplex help land                                       # options; also: about, citations, version
 ```
 

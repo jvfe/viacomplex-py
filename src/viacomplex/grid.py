@@ -30,6 +30,9 @@ class LandscapeError(ValueError):
     """The point set cannot be turned into a landscape (e.g. too few points, no positive signal)."""
 
 
+SCALES = ("range", "v1")
+
+
 @dataclass(frozen=True)
 class Settings:
     """The four landscape settings, each on v1.0's 0–100 scale (RULE-039 defaults)."""
@@ -38,8 +41,11 @@ class Settings:
     resolution: float = 25.0
     zoom: float = 50.0
     smoothness: float = 50.0
+    scale: str = "range"   # coordinate scaling (new in v2): "range" (RULE-020) or "v1" (v1.0's)
 
     def __post_init__(self) -> None:
+        if self.scale not in SCALES:
+            raise ValueError(f"scale must be one of {', '.join(SCALES)}")
         # Values outside 0–100 are clamped by RULE-013 to RULE-016; NaN/inf are meaningless.
         for name in ("contrast", "resolution", "zoom", "smoothness"):
             if not math.isfinite(float(getattr(self, name))):
@@ -198,12 +204,20 @@ def rasterise_blocks(blocks: Blocks, settings: Settings = Settings(), *, mode: s
         raise LandscapeError("no positive signal to normalise: every value is zero or negative")
     # RULE-020 (reviewed 2026-11-28: "scale by the range"): the larger of the x and y ranges is
     # scaled to 1 and the bounding box centred on (0.5, 0.5), so every network fills the plot the
-    # same way. v1.0 divided by the largest coordinate *value* (kept in compat mode).
+    # same way. v1.0 divided by the largest coordinate *value* (kept in compat mode, and chosen by
+    # settings.scale == "v1"): a network then keeps its size relative to its coordinates' origin.
     centre = lo / 2 + hi / 2                      # halves first: no overflow near the float limit
     span = hi / 2 - lo / 2
-    e = 2 * max(span[0], span[1])
-    if not (np.isfinite(e) and e > 0):
-        raise LandscapeError("the network has no extent to scale: all points share one position")
+    if settings.scale == "v1":
+        e = max(hi[0], hi[1])
+        if not (np.isfinite(e) and e > 0):
+            raise LandscapeError("--scale v1 divides by the largest coordinate, which must be positive")
+        if not 2 * max(span[0], span[1]) > 0:
+            raise LandscapeError("the network has no extent to scale: all points share one position")
+    else:
+        e = 2 * max(span[0], span[1])
+        if not (np.isfinite(e) and e > 0):
+            raise LandscapeError("the network has no extent to scale: all points share one position")
     shift = 0.5 - centre / e
 
     pos = _positions(g, np.float64)

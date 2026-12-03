@@ -12,7 +12,7 @@ from pypdf import PdfReader
 
 from .conftest import pdf_text, visible_text
 from viacomplex.grid import Settings
-from viacomplex.render import RAINBOW, TWO_STATE, Caption, caption_text, crvmat_samples, draw, rotate
+from viacomplex.render import RAINBOW, TWO_STATE, Caption, caption_text, crvmat_samples, Style, draw, rotate
 
 MAGIC = {"pdf": b"%PDF-", "eps": b"%!PS-Adobe-3.0 EPSF-3.0", "ps": b"%!PS-Adobe-3.0"}
 LAND = Caption(overlap=False, builtin_model=True)
@@ -25,7 +25,7 @@ def outputs(d):
 # ----------------------------------------------------------------------------- formats / naming
 @pytest.mark.parametrize("name, written, fmt", [
     ("fig.pdf", "fig.pdf", "pdf"), ("fig.eps", "fig.eps", "eps"), ("fig.ps", "fig.ps", "ps"),
-    ("fig", "fig.pdf", "pdf"), ("fig.PS", "fig.PS", "ps"), ("fig.png", "fig.png.pdf", "pdf"),
+    ("fig", "fig.pdf", "pdf"), ("fig.PS", "fig.PS", "ps"), ("fig.jpg", "fig.jpg.pdf", "pdf"),
 ])
 @pytest.mark.parametrize("plot_type", ["3d_graph", "3d_surface"])
 def test_rule065_formats_written_under_rule_name(tmp_path, landscapes, name, written, fmt, plot_type):
@@ -59,7 +59,7 @@ def test_page_is_a4_portrait_like_dislin_ps4p(tmp_path, landscapes):
 
 # ----------------------------------------------------------------------------- invalid arguments
 @pytest.mark.parametrize("kw", [dict(clockw="45"), dict(clockw="NULL"), dict(plot_type="surface"),
-                                dict(plot_type="3D_GRAPH"), dict(fmt="png"), dict(fmt="PDF")])
+                                dict(plot_type="3D_GRAPH"), dict(fmt="jpg"), dict(style=Style(layout="poster")), dict(fmt="PDF")])
 def test_rule030_rule042_invalid_option_raises_and_writes_nothing(tmp_path, landscapes, kw):
     with pytest.raises(ValueError):
         draw(landscapes["two_sample"], tmp_path / "fig.pdf", LAND, **kw)

@@ -80,7 +80,7 @@ def test_rule042_plot_type_others_rejected(value):
 
 
 @pytest.mark.parametrize("landfile, path", [("fig", "fig.pdf"), ("fig.eps", "fig.eps"), ("x.PS", "x.PS"),
-                                            ("dir/fig.png", "dir/fig.png.pdf")])
+                                            ("dir/fig.jpg", "dir/fig.jpg.pdf")])
 def test_rule065_figure_path(landfile, path):
     assert figure_path(parse("--landfile", landfile)) == Path(path)
 
