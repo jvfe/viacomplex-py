@@ -12,8 +12,19 @@ ViaComplex analyses gene-expression data in the context of gene networks:
 ![A two-sample expression landscape](https://raw.githubusercontent.com/jvfe/viacomplex-py/main/docs/images/builtin_two_sample.png)
 
 ViaComplex 2 is a Python rewrite, by João Cavalcante, of ViaComplex V1.0 (2009, Fortran; Mauro A. A.
-Castro, Jose Rybarczyk et al., UFRGS). It reads
-the same input files and writes the same report layout, and fixes v1.0's known defects; see
+Castro, Jose Rybarczyk et al., UFRGS). It still reads v1.0's files and writes its report layout, and
+it fixes v1.0's known defects.
+
+### New since V1.0
+
+- **RNA-seq and other modern data:** gene × samples tables, such as count matrices from R or pandas, with replicates averaged (`--exp`, `--ctr`). It also takes log2 input (`--log2`) and has optional handling of low counts (`--min-signal`, `--pseudocount`).
+- **Current gene sets and IDs:** GMT files (MSigDB, Enrichr) as gene sets. Ensembl IDs match whatever their version suffix. Any input may be gzip-compressed.
+- **Your own networks:** a plain edge table with each gene's coordinates, laid out in any tool. Medusa and Pajek files work too.
+- **Publication figures:** PDF, SVG, PNG or TIFF. `--layout figure` sizes the map to a journal column, and `--palette` takes any matplotlib colour map (e.g. colour-blind-safe `cividis`).
+- **Sounder statistics:** a seeded, reproducible bootstrap, Benjamini–Hochberg FDR, and `NA` where v1.0 printed NaNs flagged as significant.
+
+v1.0's built-in network and gene sets are bundled unchanged (a 2009 snapshot), so v1.0's analyses
+can be reproduced. Every change in results is listed in
 [Differences from V1.0](https://github.com/jvfe/viacomplex-py/blob/main/docs/differences-from-v1.md).
 
 ## Install
@@ -30,19 +41,25 @@ The development version: `pip install git+https://github.com/jvfe/viacomplex-py`
 
 ## Quick start
 
+With the example files that ship with the package (the [tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md#1-get-the-example-data) shows how to copy them):
+
 ```bash
-viacomplex stat expression_a_b.dat gfags.dat --seed 1      # gene-set statistics -> stat.csv
-viacomplex land expression_a_b.dat --samp 2                # landscape of the built-in network -> plot.pdf
-viacomplex stat counts.tsv gfags.dat --exp trt_1,trt_2 --ctr ctrl_1,ctrl_2  # RNA-seq matrix, replicates averaged
-viacomplex land expression_a_b.dat my_network.tsv --samp 2 # ... of your own network
-viacomplex landtop my_network.tsv                          # topological overlap -> plot.pdf
-viacomplex land expression_a_b.dat --samp 2 --layout figure --landfile fig.svg  # publication figure
-viacomplex help land                                       # options; also: about, citations, version
+viacomplex stat expression_a_b.dat gfags.dat --seed 1   # gene-set statistics -> stat.csv
+viacomplex land expression_a_b.dat --samp 2             # landscape of the built-in network -> plot.pdf
+viacomplex help land                                    # every option; also: about, citations, version
 ```
 
-Your own network can be a plain edge table, one link per row with both genes' coordinates
-(`gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y`), or a Medusa or Pajek file; lay it out in
-any tool you like. The example files ship with the package. **The [tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md)
+With your own data, e.g. an RNA-seq count matrix, MSigDB gene sets and a network you laid out:
+
+```bash
+viacomplex stat counts.tsv.gz hallmark.gmt --exp trt_1,trt_2 --ctr ctrl_1,ctrl_2 --seed 1
+viacomplex land counts.tsv.gz my_network.tsv --samp 2 --exp trt_1,trt_2 --ctr ctrl_1,ctrl_2 \
+    --layout figure --landfile fig.svg                  # a journal-column figure
+viacomplex landtop my_network.tsv                       # topological overlap of the network
+```
+
+`my_network.tsv` is an edge table, one link per row with both genes' coordinates
+(`gene_a gene_b gene_a_x gene_a_y gene_b_x gene_b_y`); Medusa and Pajek files work too. **The [tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md)
 walks through a full analysis**: from an expression table and a gene-set list, to your own network,
 to landscape figures, and a published example.
 
@@ -51,7 +68,7 @@ to landscape figures, and a published example.
 | Page | Contents |
 |---|---|
 | [Tutorial](https://github.com/jvfe/viacomplex-py/blob/main/docs/tutorial.md) | A full analysis, step by step, with the bundled example data |
-| [File formats](https://github.com/jvfe/viacomplex-py/blob/main/docs/file-formats.md) | Expression files, gene-set lists, networks (edge tables, Medusa, Pajek), and every output |
+| [File formats](https://github.com/jvfe/viacomplex-py/blob/main/docs/file-formats.md) | Expression files and matrices, gene-set lists and GMT files, networks (edge tables, Medusa, Pajek), figure formats and layouts, and every output |
 | [Differences from V1.0](https://github.com/jvfe/viacomplex-py/blob/main/docs/differences-from-v1.md) | v1.0's `set` parameters as command options, and every intended change in results |
 | [Changelog](https://github.com/jvfe/viacomplex-py/blob/main/CHANGELOG.md) | Release notes |
 | [Modernization notes](https://github.com/jvfe/viacomplex-py/tree/main/docs/modernization/) | How each v1.0 module was rewritten and proven equivalent |
