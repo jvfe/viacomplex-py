@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-03)
 
 ### Added
 - Figure formats `.svg`, `.png`, `.tif` and `.tiff` (with `--dpi`, default 300), besides `.pdf`,

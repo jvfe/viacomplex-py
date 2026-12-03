@@ -62,3 +62,7 @@ include = ["src/viacomplex", "tests", "docs", "COPYING", "README.md", "CHANGELOG
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv]
+# Rebuild the editable install when the version changes (it lives in __init__.py, not here).
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/viacomplex/__init__.py" }]
